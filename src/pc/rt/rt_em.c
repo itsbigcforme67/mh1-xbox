@@ -131,7 +131,7 @@ static void em20_mat(u8 *em, int clay, int n, rt_em_mat *o)
 
 #if defined(VERSION_MHG) && !defined(VERSION_MH2)
 /* G's em_material_sub (sub_main, its 51-entry kind jump table lit_1837) sends each subspecies to its original's
- * case; kind 36 has its own case (not ported: shown with every material, as before) and 39 goes to em20's
+ * case; kind 36 has its own case (em36_mat) and 39 goes to em20's
  * (enemy_trans). Only the case choice is mapped: whether a case tests the kind again inside is not read. */
 static int em_mat_kind_g(int kind)
 {
@@ -139,6 +139,50 @@ static int em_mat_kind_g(int kind)
         13, 36, 1, 6, 39, 40, 11, 1, 14, 26, 15, 21, 17, 22, 11, 7
     };
     return kind >= 35 && kind <= 50 ? base[kind - 35] : kind;
+}
+#endif
+
+#if defined(VERSION_MHG) && !defined(VERSION_MH2)
+extern s16 em36_mat_tex_tbl[32];   /* sub_main 0x5208D0: per model material, the APX picture kind 36's case sets */
+
+/* G em_material_sub's own case for kind 36 (sub_main 0x4EC5E0..0x4ECAD8) [asm]. Its clay-0 step writes the colour
+ * and the picture of all 32 materials of the model (by model material number, hence matlist): a colour by the
+ * counter EX+0x57 (s8, 0 or less = 1.0; materials 1 and 14 at 0.7 of it) and the picture of em36_mat_tex_tbl, 8
+ * further on while `alt`. Then per clay as the other cases (HAGI 0 / 5 / 7 broken counts). What EX+0x57 and
+ * EMW+0x8B6 / 0x8B7 are: [guess] a charge / rage counter and its mode. The PS2 keeps a picture set in clay 3 for
+ * the clays drawn after it when they share that material; the host sets it per clay [not checked whether any do]. */
+static void em36_mat(u8 *em, int clay, int n, const uint32_t *matlist, rt_em_mat *o)
+{
+    int m, alt, c = PS8(em, 0x444 + 0x57);
+    float f = 1.0f;
+
+    if (PU8(em, 0x8B6) != 0)
+        alt = PU8(em, 0x8B7) != 0 || c >= 30;
+    else
+        alt = c != -1 && c < 30;
+    if (c > 0)
+        f = c < 30 ? 1.1f - 0.9f * ((f32)c / 30.0f) : 0.1f + 0.9f * ((f32)(c - 30) / (PU8(em, 0x8B6) ? 10.0f : 20.0f));
+    for (m = 0; m < n; m++) {
+        int g = matlist ? (int)matlist[m] : -1;
+        if (g >= 0 && g < 32) {
+            int t = em36_mat_tex_tbl[g];
+            o[m].has_col = 1;
+            o[m].col[0] = o[m].col[1] = o[m].col[2] = (g == 1 || g == 14) ? 0.7f * f : f;
+            o[m].tex = alt && t < 8 ? t + 8 : t;
+        }
+        if (clay == 1) {
+            if (((m == 0 || m == 1) && HAGI(5) >= 3) || (m == 2 && HAGI(5) > 0) || (m == 3 && HAGI(5) >= 2))
+                OFF(m);
+        } else if (clay == 3) {
+            if ((m == 3 || m == 8) && HAGI(0) > 0)
+                OFF(m);
+            else if (m == 1 || m == 5)
+                o[m].tex = (HAGI(7) < 10 ? 1 : 2) + (alt ? 8 : 0);
+        } else if (clay == 4) {
+            if ((m == 0 && HAGI(0) <= 0) || (m == 1 && HAGI(5) < 3) || (m == 2 && HAGI(5) != 1) || (m == 3 && HAGI(5) < 2))
+                OFF(m);
+        }
+    }
 }
 #endif
 
@@ -361,7 +405,7 @@ int rt_em_cut_tail(const void *emp, float pos[3], float *yaw)
     return 1;
 }
 
-int rt_em_materials(const void *emp, int clay, int n, rt_em_mat *o)
+int rt_em_materials(const void *emp, int clay, int n, const uint32_t *matlist, rt_em_mat *o)
 {
     u8 *em = (u8 *)emp;
     int kind = PU8(em, 2), m, drawn = 1;
@@ -390,8 +434,13 @@ int rt_em_materials(const void *emp, int clay, int n, rt_em_mat *o)
     else if (kind == 20)
 #endif
         em20_mat(em, clay, n, o);
+#if defined(VERSION_MHG) && !defined(VERSION_MH2)
+    else if (kind == 36)
+        em36_mat(em, clay, n, matlist, o);
+#endif
     else
         em_mat(em, clay, n, o);
+    (void)matlist;
     return drawn;
 }
 #undef HAGI

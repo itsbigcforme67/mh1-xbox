@@ -13,6 +13,10 @@
 #include "pl.h"
 #include "game.h"
 
+#if defined(VERSION_MHG) && !defined(VERSION_MH2)
+#define EM10_G 1        /* G's trader (talk_move game 0x5D8690): docs/mhg_questend_trade.md section 4 */
+#endif
+
 /* Per-monster work at EMW+0x444. */
 typedef struct EM10W {
     u8 eff;             /* 0x00 em10_effect_move step */
@@ -25,6 +29,9 @@ typedef struct EM10W {
     u8 _pad19;
     u8 x1A;             /* 0x1A cleared each frame by talk_move */
     u8 sel;             /* 0x1B yes/no cursor (0 yes) */
+#ifdef EM10_G
+    s16 lock;           /* 0x1C G: ticks the answer key is ignored after a question row starts (30; em10_msg_set 0x5D83E0) */
+#endif
 } EM10W;
 
 /* One row of talk_tbl (8 bytes). */
@@ -47,6 +54,9 @@ typedef struct EM10_POS {
 typedef struct EM10_TRADE {
     u16 take;           /* 0x0 0xFFFF ends the list */
     u16 give;           /* 0x2 */
+#ifdef EM10_G
+    u16 give_b;         /* 0x4 G: given instead of `give` 20 % of the time (game 0x5D8958); rows are 6 bytes */
+#endif
 } EM10_TRADE;
 
 typedef struct EM10_SEND {
@@ -118,12 +128,24 @@ int em10_search_set(EMW *em) {
     return 0;
 }
 
+#ifdef EM10_G
+/* G 0x5D843C / 0x5D862C: a yes/no row (kind 1, 4, 5) locks the answer key for 30 ticks */
+static void em10_lock_set(EMW *em) {
+    u8 k = talk_tbl[em->x2D8].kind;
+
+    ((EM10W *)em->ex)->lock = (k == 1 || k == 4 || k == 5) ? 30 : 0;
+}
+#endif
+
 static void em10_msg_set(EMW *em, u16 no) {
     ((PLW *)player_work)[game_w.master].x8C6 = 10;
     em->x2D6 = 0;
     em->x2D8 = no;
     em->x2DA = 0;
     ((EM10W *)em->ex)->sel = 1;
+#ifdef EM10_G
+    em10_lock_set(em);
+#endif
 }
 
 void em10_msg_set2(EMW *em) {
@@ -165,6 +187,9 @@ void em10_msg_set2(EMW *em) {
     em->x2D6 = 0;
     em->x2DA = 0;
     w->sel = 1;
+#ifdef EM10_G
+    em10_lock_set(em);
+#endif
 }
 
 int talk_move(EMW *em) {
@@ -187,7 +212,14 @@ int talk_move(EMW *em) {
     switch (em->x2D6) {
     case 0:
         if (NPC_Message(t->msg, em->x2DA, t->x03, w->sel) == 0) {
+#ifdef EM10_G
+            if (w->lock != 0) {
+                w->lock--;                                          /* G 0x5D874C */
+            }
+            if ((pl->sw.trg & 0x60) && w->x1A == 0 && w->lock == 0) {   /* G: cross or circle */
+#else
             if ((pl->sw.trg & 0x20) && w->x1A == 0) {
+#endif
                 switch (t->kind) {
                 case 0:
                     pl->x8C6 = 0;
@@ -209,10 +241,22 @@ int talk_move(EMW *em) {
                         break;
                     }
                     res = 0;
-                    while (*sp != 0xFFFF) {
+#ifdef EM10_G
+                    if (Pl_item_num_ck(pl, 448) >= 99 && Pl_item_num_ck3(pl, 119) > 0) {   /* G 0x5D8818 */
+                        em->x6E2 = 448;
+                        em->x6E0 = 119;
+                        res = 3;
+                    }
+#define EM10_SP_GIVE 0x8B                                   /* G 0x5D88AC */
+#define EM10_NM_GIVE(nm) ((u16)ran_suu(1) % 100 < 20 ? (nm)->give_b : (nm)->give)   /* G 0x5D8938 */
+#else
+#define EM10_SP_GIVE 0x4D
+#define EM10_NM_GIVE(nm) ((nm)->give)
+#endif
+                    while (res == 0 && *sp != 0xFFFF) {
                         if (Pl_item_num_ck(pl, *sp) > 0) {
                             em->x6E2 = *sp;
-                            em->x6E0 = 0x4D;
+                            em->x6E0 = EM10_SP_GIVE;
                             if (Pl_item_num_ck3(pl, em->x6E0) > 0) {
                                 res = 1;
                                 break;
@@ -224,7 +268,7 @@ int talk_move(EMW *em) {
                         while (nm->take != 0xFFFF) {
                             if (Pl_item_num_ck(pl, nm->take) > 0) {
                                 em->x6E2 = nm->take;
-                                em->x6E0 = nm->give;
+                                em->x6E0 = EM10_NM_GIVE(nm);
                                 if (Pl_item_num_ck3(pl, em->x6E0) > 0) {
                                     res = 2;
                                     break;
@@ -234,6 +278,11 @@ int talk_move(EMW *em) {
                         }
                     }
                     if (res) {
+#ifdef EM10_G
+                        if (res == 3) {
+                            em10_msg_set(em, 0xE);
+                        } else
+#endif
                         if (res == 1) {
                             em10_msg_set(em, 6);
                         } else {
@@ -244,11 +293,15 @@ int talk_move(EMW *em) {
                     }
                     break;
                 case 6:
+#ifdef EM10_G
+                    em10_msg_set2(em);                              /* G 0x5D8A48: no PLW+0x8C7 test */
+#else
                     if (pl->work8C7 >= 7) {
                         pl->x8C6 = 0;
                     } else {
                         em10_msg_set2(em);
                     }
+#endif
                     break;
                 case 7:
                     pl->x8C6 = 0;
@@ -257,6 +310,25 @@ int talk_move(EMW *em) {
                     break;
                 case 4:
                     if (w->sel == 0) {
+#ifdef EM10_G
+                        int n = -1;     /* G 0x5D8A88; on another row G leaves its count register unset [asm]: -1 here */
+
+                        em_act_set(em, 0, 9);
+                        se_req(6, 0x21, Snd_em_id_conv_tbl[10]);
+                        if (em->x2D8 == 0xE) {
+                            em10_msg_set(em, 0xF);
+                            n = -99;
+                        } else if (em->x2D8 == 0xA) {
+                            em10_msg_set(em, 0xB);
+                        } else if (em->x2D8 == 6) {
+                            em10_msg_set(em, 7);
+                        }
+                        Pl_item_stack(pl, em->x6E2, n);
+                        Pl_item_stack(pl, em->x6E0, 1);
+                        set01_set(1, n == -99 ? 0x11 : 0x10, em->x6E2);
+                        set01_set(1, 0xD, em->x6E0);
+                        break;
+#endif
                         em_act_set(em, 0, 9);
                         se_req(6, 0x21, Snd_em_id_conv_tbl[10]);
                         if (em->x2D8 == 6) {
@@ -308,10 +380,18 @@ int talk_move(EMW *em) {
                     }
                     break;
                 case 8:
+#ifdef EM10_G
+                    em10_msg_set(em, (u16)ran_suu(1) % 20 + 0x10);   /* G 0x5D8CE0 */
+#else
                     em10_msg_set(em, (u16)ran_suu(1) % 18 + 0xE);
+#endif
                     break;
                 case 9:
+#ifdef EM10_G
+                    em10_msg_set(em, (u16)ran_suu(1) % 22 + 0x24);   /* G 0x5D8D18 */
+#else
                     em10_msg_set(em, (u16)ran_suu(1) % 22 + 0x20);
+#endif
                     break;
                 }
             } else {
