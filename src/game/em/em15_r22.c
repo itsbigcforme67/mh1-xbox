@@ -354,7 +354,7 @@ void em_fly13_005C6970(EMW *em, EM15W *w) {
     f32 temp_f1;
     s32 temp_v1_2;
     u8 temp_a2;
-    u8 temp_v1;
+    stg_t temp_v1;
     STAGE_DATA *temp_v0;
 
     temp_a2 = em->x05;
@@ -408,7 +408,7 @@ void em_fly13_005C6970(EMW *em, EM15W *w) {
         em->work08 = 0x258;
         Em_Next_Stage_Pos(em);
         temp_v1 = em->x92F;
-        if ((u16) em->x73A == temp_v1 || temp_v1 == 0xFF) {
+        if ((u16) em->x73A == temp_v1 || temp_v1 == EM_STG_NONE) {
             WyvernAreaMove(em);
             em15_act_set(em, 2, 9, 1);
         } else {

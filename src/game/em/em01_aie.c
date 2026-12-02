@@ -414,7 +414,7 @@ void em_fly13_0056B740(EMW *em, EM01W *w) {
     STAGE_DATA *sd;
     EM_POSP p;
     f32 z;
-    u8 ar;
+    stg_t ar;
 
     switch (em->x05) {
     case 0:
@@ -472,7 +472,7 @@ void em_fly13_0056B740(EMW *em, EM01W *w) {
         em->work08 = 0x258;
         Em_Next_Stage_Pos();
         ar = em->x92F;
-        if ((u16)em->x73A == ar || ar == 0xFF) {
+        if ((u16)em->x73A == ar || ar == EM_STG_NONE) {
             WyvernAreaMove((PLW *)em);
             em01_act_set(em, 2, 9, 1);
         } else {

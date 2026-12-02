@@ -367,7 +367,7 @@ void em_fly09_005C6290(EMW *em, EM15W *w) {
         em->adj_z = 40.0f;
         w->tgt_ang = Em_Calc_angY(em->pos, em->tgt_pos);
         em->ang[1] = (s32) w->tgt_ang;
-        em->x92F = 0xFF;
+        em->x92F = EM_STG_NONE;
         em_area_move_init(em);
         break;
     case 1:

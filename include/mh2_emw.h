@@ -99,8 +99,7 @@ typedef struct EMW {
     s16 x40E; /* 0x410, MH1 0x40E: votes 24 */
     u8 _pad412[0x6];
     s16 x416; /* 0x418, MH1 0x416: no votes, as the field before */
-    u8 _pad41A[0x1D];
-    u8 x88B; /* 0x437, MH1 0x88B: votes 2 */
+    u8 _pad41A[0x1E];
     u8 ex[0x50C - 0x444]; /* 0x438, MH1 0x444: votes 123 */
     u8 _pad500[0x32];
     u8 x56A; /* 0x532, MH1 0x56A: hand */
@@ -136,9 +135,10 @@ typedef struct EMW {
     u16 stg; /* 0x680, MH1 0x736: hand */
     u8 _pad682[0x2];
     s16 x73A; /* 0x684, MH1 0x73A: votes 2 */
-    u8 _pad686[0x2];
-    u8 x734; /* 0x688, MH1 0x734: no votes, as the field before */
-    u8 _pad689[0xF];
+    u8 x734; /* 0x686, MH1 0x734: hand, stand-in (no MH2 place found) */
+    u8 _pad687[0x1];
+    f32 home[3]; /* 0x688, MH1 0x73C: hand */
+    u8 _pad694[0x4];
     u32 x74C; /* 0x698, MH1 0x74C: votes 2 */
     u8 _pad69C[0x12];
     s8 x762; /* 0x6AE, MH1 0x762: votes 8 */
@@ -264,7 +264,7 @@ typedef struct EMW {
     u8 x888; /* 0x7DC, MH1 0x888: votes 38 */
     u8 x889; /* 0x7DD, MH1 0x889: votes 12 */
     u8 x88A; /* 0x7DE, MH1 0x88A: votes 8 */
-    u8 _pad7DF[0x1];
+    u8 x88B; /* 0x7DF, MH1 0x88B: hand */
     u8 x88C; /* 0x7E0, MH1 0x88C: votes 6 */
     u8 _pad7E1[0x1];
     u8 x88E; /* 0x7E2, MH1 0x88E: no votes, as the field before */
@@ -376,7 +376,6 @@ typedef struct EMW {
     };
     struct { u8 _o4EC[0x4EC]; struct EM_MDL *mdl; }; /* 0x4EC, MH1 0x50C: votes 8, overlaps */
     struct { u8 _o588[0x588]; f32 uv[4][3]; }; /* 0x588, MH1 0x5C0: no votes, as the field before, overlaps */
-    struct { u8 _o690[0x690]; f32 home[3]; }; /* 0x690, MH1 0x73C: no votes, as the field before, overlaps */
     struct { u8 _o6A8[0x6A8]; f32 x754[3]; }; /* 0x6A8, MH1 0x754: no votes, as the field before, overlaps */
     struct { u8 _o969[0x969]; s8 x9ED; }; /* 0x969, MH1 0x9ED: votes 1, overlaps */
     struct { u8 _o96A[0x96A]; s8 range_no; }; /* 0x96A, MH1 0x9EE: votes 1, overlaps */

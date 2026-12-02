@@ -33,6 +33,23 @@ static void mh2_cmd_trace(EMW *em, u8 *p)
         fprintf(stderr, "emcmd k%d +%04X op %02X %02X stg %d\n", em->kind, (unsigned)(p - em->cmd_top) & 0xFFFF, p[0], p[1], em->stg);
 }
 
+/* test aid (PC): RT_ROUTE_GO="kind,n,stage[,h]" makes the first monster of that kind run em_cmd 0x3F (ground route to
+   stage, height byte h, default 10) on its n-th em_cmd_ck, then 0xFF 00 (its own program again) when the route ends */
+static u8 *mh2_route_go(EMW *em, u8 *p)
+{
+    static u8 prog[8];
+    static int calls, done;
+    int k, n, st, h = 10;
+    const char *e = getenv("RT_ROUTE_GO");
+
+    if (e == NULL || done || sscanf(e, "%d,%d,%d,%d", &k, &n, &st, &h) < 3 || em->kind != k || ++calls != n)
+        return p;
+    done = 1;
+    prog[0] = 0x3F; prog[1] = (u8)(st >> 8); prog[2] = (u8)st; prog[3] = (u8)h; prog[4] = 0xFF; prog[5] = 0x00;
+    fprintf(stderr, "rt: RT_ROUTE_GO kind %d stage %d -> %d at %.0f %.0f %.0f\n", k, em->stg, st, em->pos[0], em->pos[1], em->pos[2]);
+    return prog;
+}
+
 #define MH2_COND(name, code, nops, pass)                                    \
 u8 *name(EMW *em, u8 *p) {                                                  \
     u8 *q = p;                                                              \
@@ -146,6 +163,8 @@ static u8 *mh2_sel16(EMW *em, u8 *p, int code, int (*hit)(EMW *, int))
 extern s32 D_008BF320[];
 const unsigned char *rt_addr(unsigned int va, unsigned int n);     /* src/pc/rt/rt.h */
 unsigned int rt_va_of_host(const void *host);
+int GetGroundHitStatusAreaEm(void *, f32 *, void *, f32 *, f32 *);
+void flvecCopy(f32 *, f32 *);
 /* a pointer word of the image: a host pointer after the import, or still a PS2 address */
 static void *mh2_ptr(s32 w)
 {
@@ -328,6 +347,9 @@ void em_cmd_ck(EMW *em) {
         if ((p = cancel_prog_ck(em)) == NULL) {
             p = set_cmd(em);
         }
+#ifdef VERSION_MH2
+        p = mh2_route_go(em, p);
+#endif
         while (run) {
             n++;
             if (n >= 0x3E8) {
@@ -2537,7 +2559,16 @@ u8 *em_cmd_ground_area_move(EMW *em, u8 *p) {
     if (em->stg == target) {
         return p;
     }
+#ifdef VERSION_MH2
+    /* PC guard, not MH2 behaviour: for some kinds area->x18 is 0x0708FFFF, not a pointer (shell_route.md 2.1) */
+    g = mh2_ptr((s32)em->area->x18);
+    g = g != NULL ? gp_ck(em, g, em->stg) : NULL;
+    if (g == NULL) {
+        return p;
+    }
+#else
     g = gp_ck(em, em->area->x18, em->stg);
+#endif
     wk = (EM_ROUTE *)g->pos;
     if (wk == NULL) {
         return p;
@@ -2564,29 +2595,61 @@ u8 *em_cmd_ground_area_move(EMW *em, u8 *p) {
         }
     } else {
         for (i = 0; i < g->num; i++, wk++) {
+#ifdef VERSION_MH2
+            if (sub_main_func_00379B20((u16)wk->stg) == stage) {     /* MH2: the route's stage in its current form */
+#else
             if (wk->stg == stage) {
+#endif
                 sel = 1;
                 break;
             }
         }
         idx = i;
         if (sel == 0) {
+#ifdef VERSION_MH2
+            return p;               /* MH2 (0x72C820): no route to that stage, nothing set */
+#else
             j = 0;
             em->x9DB = 1;
             goto tail;
+#endif
         }
     }
     em->x86D = idx;
     found = 0;
     rt = (EM_ROUTE *)g->pos;
     pt = rt[em->x86D].pt;
+#ifdef VERSION_MH2
+    /* MH2 (0x72C838): with the hunter on another stage, the hit_ck point nearest the monster (XZ); on the hunter's stage
+       G's wall test below */
+    if (*(stg_t *)MH2V(0x3F3404, 0x6ADCC4) != em->stg) {
+        best = -100.0f;
+        idx = rt[em->x86D].num;
+        for (j = 0; j < rt[em->x86D].num; j++, pt++) {
+            if (pt->hit_ck != 0) {
+                dist = CalcDistanceXZ(em->pos, pt->pos);
+                if (best < 0.0f || dist < best) {
+                    idx = j;
+                    best = dist;
+                }
+            }
+        }
+        j = idx;
+        pt = rt[em->x86D].pt + idx;
+        if (idx < rt[em->x86D].num) {
+            found = 1;
+        }
+    } else
+#endif
     for (j = 0; j < rt[em->x86D].num; j++, pt++) {
         if (pt->hit_ck != 0) {
+#ifndef VERSION_MH2
             if (*(u8 *)0x3F3404 != em->stg) {
                 found = 1;
                 j = rt[em->x86D].num - 1;
                 break;
             }
+#endif
             SetVector(v0, em->pos[0], em->pos[1] + h, em->pos[2]);
             SetVector(v1, pt->pos[0], pt->pos[1] + h, pt->pos[2]);
             if (GetWallHitLine(v0, v1, hit, em->x95E) == 0) {
@@ -4185,6 +4248,99 @@ u8 *em_cmd_end_command(EMW *em, u8 *p) {
     case 0x3:
         r = em->cmd_p840;
         break;
+#ifdef VERSION_MH2
+    case 0x4:
+    case 0x5:
+        /* MH2 (game 0x7309F0, docs/mh2/shell_route.md 2.3): 5 is 4 without the stage change at the end; kinds 0x3A / 0x48
+           measure in 3D; after 10 tries the walk goes on to point 0; the new stage keeps x5A0 and its ground status */
+        g = mh2_ptr((s32)em->area->x18);       /* PC guard: x18 is not a pointer for some kinds (2.1) */
+        g = g != NULL ? gp_ck(em, g, em->stg) : NULL;
+        rt = g != NULL ? (EM_ROUTE *)g->pos : NULL;
+        if (rt == NULL) {
+            r = em->cmd_p868;
+            em->cmd_p868 = NULL;
+            em->x827 = 0;
+            em->x881 = 0;
+            break;
+        }
+        if (em->x86D >= g->num) {
+            em->x86D = g->num - 1;
+        }
+        pt = rt[em->x86D].pt;
+        if (em->x86E >= rt->num) {
+            em->x86E = rt->num - 1;
+        }
+        if (em->x8C3 != 0) {
+            if (em->x881 == 9) {
+                em->x86C = pt[em->x86E].move;
+                r = ground_area_move_ptr_set(em, em->x86C);
+            } else {
+                em->cmd_idx = 0;
+                r = em_cmd_top(em);
+            }
+            break;
+        }
+        if (em->kind == 0x3A || em->kind == 0x48) {
+            d = flvecCalcDistance(em->pos, pt[em->x86E].pos);
+        } else {
+            d = CalcDistanceXZ(em->pos, pt[em->x86E].pos);
+        }
+        if (!(d <= pt[em->x86E].radius)) {
+            c = em->x8BE + 1;
+            em->x8BE = c;
+            if (c >= 0xA) {
+                if (em->x86E == 0) {
+                    goto mh2_arrived;
+                }
+                em->x86E = 0;
+                em->x8BE = 0;
+            }
+            em->x827 = 9;
+            em->x828 = em->x86D;
+            em->x829 = em->x86E;
+            em->x881 = em->x827;
+            em->x882 = em->x828;
+            em->x883 = em->x829;
+            em->x86C = pt[em->x86E].move;
+            r = ground_area_move_ptr_set(em, em->x86C);
+            em->cmd_top = r;
+            break;
+        }
+        if (em->x86E != 0) {
+            em->x8BE = 0;
+            em->x86E = em->x86E - 1;
+            em->x827 = 9;
+            em->x828 = em->x86D;
+            em->x829 = em->x86E;
+            em->x881 = em->x827;
+            em->x882 = em->x828;
+            em->x883 = em->x829;
+            em->x86C = pt[em->x86E].move;
+            r = ground_area_move_ptr_set(em, em->x86C);
+            break;
+        }
+    mh2_arrived:
+        if (getenv("RT_EMCMD_TRACE"))
+            fprintf(stderr, "emcmd: route end (FF %02X) kind %d stage %d route %d to %d, x9E2 %d, at %.0f %.0f %.0f\n", *p, em->kind,
+                    em->stg, em->x882, rt[em->x882].stg, em->x9E2, em->pos[0], em->pos[1], em->pos[2]);
+        if (*p == 4 && (s16)rt[em->x882].stg != -1 && em->x9E2 != 0) {
+            em->pos[0] = rt[em->x86D].pos[0];
+            em->pos[1] = rt[em->x86D].pos[1];
+            em->pos[2] = rt[em->x86D].pos[2];
+            flvecCopy(em->x5A0, em->pos);
+            em->ang[1] = rt[em->x882].ang;        /* MH2 (and G's asm): no + 0x4000 */
+            em->x92E = (u8)em->stg;               /* MH2 loads the low byte (stages < 200) */
+            em->stg = sub_main_func_00379B20((u16)rt[em->x882].stg);
+            em_area_move_init(em);                /* G's; MH2's 0x705B80 has more kinds (stand-in) */
+            em_g_init_flag_set(em, 1);
+            GetGroundHitStatusAreaEm(em, em->pos, (u8 *)em + 0x660, &em->x5AC, (f32 *)((u8 *)em + 0x730));
+        }
+        r = em->cmd_p868;
+        em->cmd_p868 = NULL;
+        em->x827 = 0;
+        em->x881 = 0;
+        break;
+#else
     case 0x4:
         g = gp_ck(em, em->area->x18, em->stg);
         rt = (EM_ROUTE *)g->pos;
@@ -4236,7 +4392,11 @@ u8 *em_cmd_end_command(EMW *em, u8 *p) {
                         em->pos[0] = rt[em->x86D].pos[0];
                         em->pos[1] = rt[em->x86D].pos[1];
                         em->pos[2] = rt[em->x86D].pos[2];
+#ifndef VERSION_MHG
                         em->ang[1] = (rt[em->x882].ang + 0x4000) & 0xFFFF;
+#else
+                        em->ang[1] = rt[em->x882].ang;    /* G's asm (0x58D330) has no + 0x4000; owner OK 4 Nov (docs/REVIEW.md) */
+#endif
                         em->x92E = em->stg;
                         em->stg = rt[em->x882].stg;
                         em_area_move_init(em);
@@ -4259,6 +4419,7 @@ u8 *em_cmd_end_command(EMW *em, u8 *p) {
             }
         }
         break;
+#endif
     case 0xF5:
         em->cmd_idx = 0;
         r = em_cmd_top(em);

@@ -70,7 +70,7 @@ typedef struct SHLW {
     u8 _padC2[0xC4 - 0xC2];
     s32 xC4;            /* 0xC4 cleared by pull_shell_work */
 #ifdef VERSION_MH2                 /* tools/mh2_structs.py show SHLW */
-    u8 _mh2padC8[4];
+    f32 xC8_f;          /* 0xC8 MH2: shell08 type 24 stores a per-x07 value (game 0x89DE00) here */
     u16 xC8;            /* 0xCC */
     u16 stg;            /* 0xCE 16 bits in MH2 */
     u8 _mh2padD0;

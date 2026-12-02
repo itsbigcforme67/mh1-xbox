@@ -58,3 +58,9 @@ PLW 4E6 4C8
 # flag bytes are pinned (0x506.. keeps -0xC); hand-applied to include/mh2_ofs.h. MH1 0x4D4..0x4E5 now map over the flags: not seen used.
 EMW 4E6 4C8
 EMW 506 4FA
+# ROUTE (round 7, docs/mh2/shell_route.md section 3): hand-applied to include/mh2_emw.h and mh2_ofs.h too.
+EMW 73C 688 # home f32[3]: lwc1/swc1 sets at 0x688/0x68C/0x690, kind 10 init game 0x797F90 copies pos there; 0x694 is an s16
+EMW 734 686 # stand-in: no MH2 place found (no byte access at 0x67C-0x67F / 0x686-0x687); kept off home
+EMW 748 69C # (end of home's -0xB4 run; MH1 0x748..0x74B keep -0xAC, unused by name)
+EMW 88B 7DF u8 # kind 10 init 0x797F90 and em01_init store it after x839 as G; 0x437 is never read (95 sb, 0 loads)
+EMW 9F0 974 u8 # em_cmd_ground_area_move (game 0x72C610) sb/lbu, its only use

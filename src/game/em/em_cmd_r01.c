@@ -193,7 +193,7 @@ void em_cmd_init(EMW *em) {
     em->x929 = -1;
     em->x92D = -1;
     em->x92C = -1;
-    em->x92F = 0xFF;
+    em->x92F = EM_STG_NONE;
     em->x92E = 0xFF;
     em->x854 = 0;
     em_atk_bit = 0;

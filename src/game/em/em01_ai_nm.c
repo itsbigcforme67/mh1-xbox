@@ -306,7 +306,11 @@ void em01_init(EMW *em) {
         em->x792 = em->x302 = em_hp_vital_set2(em, 0x5DC, 0x1F4);
     }
     em->x839 = 1;
+#ifdef VERSION_MH2
+    em->x88B = 0; /* MH2's em01_init (game 0x7E7290) stores 0 at 0x7DF; effect in play not checked */
+#else
     em->x88B = 1;
+#endif
     em->x765 = 1;
     em->stay_tm = em01_stay_timer_tbl[em->stg];
     em->runaway_tm = em01_runaway_timer_tbl[em->stg];
@@ -2008,7 +2012,7 @@ static void em_fly07_0056ABE0(EMW *em, EM01W *w) {
 }
 
 static void em_fly08_0056AD20(EMW *em, EM01W *w) {
-    u8 ar;
+    stg_t ar;
     FLYNEED *h = em_hungry_tbl[em->kind]; FLYNEED *t = em_thirst_tbl[em->kind];
     switch (em->x05) {
     case 0:
@@ -2051,7 +2055,7 @@ static void em_fly08_0056AD20(EMW *em, EM01W *w) {
         em->work08 = 0x258;
         Em_Next_Stage_Pos(em);
         ar = em->x92F;
-        if ((u16)em->x73A == ar || ar == 0xFF) {
+        if ((u16)em->x73A == ar || ar == EM_STG_NONE) {
             WyvernAreaMove((PLW *)em);
             em01_act_set(em, 2, 9, 1);
         } else {
@@ -2096,7 +2100,7 @@ static void em_fly09_0056AFC0(EMW *em, EM01W *w) {
         em->adj_z = 80.0f;
         w->dang = Em_Calc_angY(em->pos, em->tgt_pos);
         em->ang[1] = w->dang;
-        em->x92F = 0xFF;
+        em->x92F = EM_STG_NONE;
         w->x18 = 1;
         em_area_move_init(em);
         break;
@@ -2274,7 +2278,7 @@ static void em_fly13_0056B740(EMW *em, EM01W *w) {
     STAGE_DATA *sd;
     EM_POSP p;
     f32 z;
-    u8 ar;
+    stg_t ar;
 
     switch (em->x05) {
     case 0:
@@ -2332,7 +2336,7 @@ static void em_fly13_0056B740(EMW *em, EM01W *w) {
         em->work08 = 0x258;
         Em_Next_Stage_Pos(em);
         ar = em->x92F;
-        if ((u16)em->x73A == ar || ar == 0xFF) {
+        if ((u16)em->x73A == ar || ar == EM_STG_NONE) {
             WyvernAreaMove((PLW *)em);
             em01_act_set(em, 2, 9, 1);
         } else {

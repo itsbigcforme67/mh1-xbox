@@ -447,7 +447,7 @@ void em_fly09_005F0580(EMW *em, EM20W *w) {
         em->adj_z = 80.0f;
         w->dang = Em_Calc_angY(em->pos, em->tgt_pos);
         em->ang[1] = (s32) w->dang;
-        em->x92F = 0xFF;
+        em->x92F = EM_STG_NONE;
         w->x18 = 1;
         em_area_move_init(em);
         break;

@@ -343,6 +343,47 @@ void Em_Sleep_Flag_Ck2(EMW *em) {
 
 typedef f32 (*EM_POSP)[3];
 
+#ifdef VERSION_MH2
+u16 sub_main_func_00379AC0(u16 s);
+
+/* MH2 (game 0x707D70 / 0x707E40, docs/mh2/shell_route.md 2.1): an entry matches when it is the end (-1), when it says
+   10000 + the stage exactly, or when it is in the same area as the stage in either form (sub_main 0x379AC0); 197 entries */
+EM_STG_POS *gp_ck(EMW *em, EM_STG_POS *p, s16 stg) {
+    s16 i;
+
+    for (i = 0; i < 197; i++, p++) {
+        if (p->stg == -1) {
+            return p;
+        }
+        if (p->stg >= 10000) {
+            if (p->stg - 10000 == stg) {
+                return p;
+            }
+        } else if (sub_main_func_00379AC0((u16)p->stg) == sub_main_func_00379AC0((u16)stg)) {
+            return p;
+        }
+    }
+    return 0;
+}
+
+EM_POSP gp_ptr_ck(EMW *em, EM_STG_POS *p) {
+    s16 i;
+
+    for (i = 0; i < 197; i++, p++) {
+        if (p->stg == -1) {
+            return p->pos;
+        }
+        if (p->stg >= 10000) {
+            if (p->stg - 10000 == (u16)em->stg) {
+                return p->pos;
+            }
+        } else if (sub_main_func_00379AC0((u16)p->stg) == sub_main_func_00379AC0((u16)em->stg)) {
+            return p->pos;
+        }
+    }
+    return 0;
+}
+#else
 EM_STG_POS *gp_ck(EMW *em, EM_STG_POS *p, s16 stg) {
     s16 i;
 
@@ -364,6 +405,7 @@ EM_POSP gp_ptr_ck(EMW *em, EM_STG_POS *p) {
     }
     return 0;
 }
+#endif
 
 void em_wall_bit_set(EMW *em) {
     em->x95E = em_wall_val_tbl[em->kind];
