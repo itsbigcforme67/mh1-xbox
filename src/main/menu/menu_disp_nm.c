@@ -2399,7 +2399,14 @@ f32 flSqrt(f32);
 /* the reward list and its taken-flags (game_w reward_item / x1A8; GWX: G moved both) */
 #define BOX_ID(i)   (*(u16 *)((u8 *)&game_w + GWX(0x128) + (i) * 4))
 #define BOX_NUM(i)  (*(s16 *)((u8 *)&game_w + GWX(0x128) + 2 + (i) * 4))
+#if defined(VERSION_MHG) && !defined(VERSION_MH2)
+/* G trans_box (main 0x124ED0): every item counts as taken while quest_w+0x165 (mission header byte 0x45, the
+ * f_quest.c kill-count condition kind) is non-zero, so the box draws no item and no name [asm; why: not read] */
+#define BOX_FLAG(i) ((s8)quest_w[0x165] != 0 ? -1 : \
+                     (*(s32 *)((u8 *)&game_w + GWX(0x1A8) + ((i) >> 5) * 4)) & (1 << ((i) & 0x1F)))
+#else
 #define BOX_FLAG(i) ((*(s32 *)((u8 *)&game_w + GWX(0x1A8) + ((i) >> 5) * 4)) & (1 << ((i) & 0x1F)))
+#endif
 
 /* 0x1327D0 */
 void trans_box(void) {

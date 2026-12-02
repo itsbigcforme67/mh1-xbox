@@ -703,8 +703,9 @@ em_action_priority_tbl = 0x006765F0; // size:0x1A0    # round 11 scan: MH1 0x118
 area_move_high_y_tbl = 0x00676CE0; // size:0x170    # round 11 scan: MH1 0x140; G data continues +0x30 past MH1 size, no label (MH1: next label right at the end)
 fly_adjy2_hosei_tbl_00654420 = 0x00695D70; // size:0x20    # round 11 scan: MH1 0x10; G data continues +0xB past MH1 size, no label (MH1: next label right at the end)
 fly_adjz2_hosei_tbl_006544A0 = 0x00695EA0; // size:0x20    # round 11 scan: MH1 0x10; G data continues +0x7 past MH1 size, no label (MH1: next label right at the end)
-map2_trade_nm = 0x0069CC80; // size:0xF0    # round 11 scan: MH1 0x66; G data continues +0x86 past MH1 size, no label (MH1: next label right at the end)
-map6_trade_nm = 0x0069CD70; // size:0x100    # round 11 scan: MH1 0x6E; G data continues +0x8A past MH1 size, no label (MH1: next label right at the end)
+map2_trade_nm = 0x0069CB70; // size:0x10A noptr  # G talk_move (game 0x5D8690): map 2 (default) list, 44 rows of 6 bytes {take, give A, give B} + 0xFFFF (was 0x69CC80 = map 4's; docs/mhg_zero_tables.md section 4)
+map4_trade_nm = 0x0069CC80; // size:0xEC noptr   # 39 rows + end
+map6_trade_nm = 0x0069CD70; // size:0xF8 noptr   # 41 rows + end (the old line said 0x100)
 st64_dir = 0x006A7640; // size:0x20    # round 11 scan: MH1 0x8; G data continues +0xC past MH1 size, no label (MH1: next label right at the end)
 shell06_change_time = 0x006C4E80; // size:0x48    # round 11 scan: MH1 0x40; G data continues +0x7 past MH1 size, no label (MH1: next label right at the end)
 quest_t_stin_tbl = 0x006CCC30; // size:0x60    # round 11 scan: MH1 0x50; G data continues +0x7 past MH1 size, no label (MH1: next label right at the end)
@@ -724,6 +725,11 @@ pl_camp_pos_g = 0x006CFF80; // size:0x84 noptr   # G pl_init_sub (sub_main 0x4F1
 pl_camp_ang_g = 0x006D0010; // size:0x2C noptr   # the same camps' y angles (s32)
 em20_theft_list_g = 0x006AA920; // size:0x12 noptr   # G item_theft (game 0x618FD0): 9 item ids a thief takes first when the pouch has one; else MH1's rule
 [sub_main]
+em36_mat_tex_tbl = 0x005208D0; // size:0x40 noptr   G em_material_sub kind 36 (sub_main 0x4EC7B8): s16[32], APX picture per model material (rt_em.c em36_mat)
 lit_2540 = 0x00538980; // size:0x28 noptr     # combine box labels: G Pit_disp_item_mix through the cell 0x527BD8; MH1 0x1B. Goes with frame_mixed_item's pc_names line (the old lit_2540 slot)
 lit_2546 = 0x00538A00; // size:0x22 noptr     # combine failed: cell 0x527BF0; MH1 0xB
 lit_4948 = 0x00538B58; // size:0xA noptr      # combination list page number: G disp_mix_list (0x125AF0) cell 0x527C24; MH1 6
+[main]
+map2_trade_sp = 0x002ED348; // size:0x8 noptr   # G talk_move (game 0x5D8690): map 2 (default) list; 3 ids + 0xFFFF (the old data_map entry 0x2ED350 is map 4's)
+map4_trade_sp = 0x002ED350; // size:0x8 noptr
+map6_trade_sp = 0x002ED358; // size:0x8 noptr

@@ -160,12 +160,46 @@ void menu_data_monster_sub(int);
 int menu_chcnfg_sendpl(int sw);
 int menu_chcnfg_reibun(int sw);
 
+#if defined(VERSION_MHG) && !defined(VERSION_MH2) && !defined(G_PART)
+/* G game 0x62A2C0 (G-only, called by boss_icon_color): 1 for kinds 20 / 39 (em20 and its subspecies) in mode 3,
+ * sub-mode 4 or 9. What that state is: [guess] the monster lying hidden (it gets the grey mark as a downed one does). */
+static int g_em20_grey_ck(EMW *em) {
+    if (em->kind != 20 && em->kind != 39) {
+        return 0;
+    }
+    return em->mode == 3 && (FLD8(*em, 0x15) == 4 || FLD8(*em, 0x15) == 9);
+}
+#endif
+
 /* Colour of a boss icon on the map: pulses with System_timer. */
 u32 boss_icon_color(EMW *em) {
     u32 t;
     int c;
     u32 r;
 
+#if defined(VERSION_MHG) && !defined(VERSION_MH2) && !defined(G_PART)
+    /* G main 0x11F340: grey also for g_em20_grey_ck; a new pink pulse while the map mode (lpPit+0x96, menu01.c's
+     * g_map_mark_mode) is below 2, i.e. the mark comes from paint / psychoserum and not from Auto-marking */
+    if (em->mode == 5 || g_em20_grey_ck(em) == 1) {
+        t = (*(u8 *)&System_timer << 8) & 0xFFFF;
+        c = ((s8)(int)(32.0f * flSin(0.0000958738f * (f32)t)) + 0x80) & 0xFF;
+        r = c | ((c << 16) | 0xC0000000 | (c << 8));
+    } else if (((u8 *)lpPit)[0x96] < 2) {
+        f32 s;
+
+        t = ((System_timer & 0x3F) << 10) & 0xFFFF;
+        s = flSin(0.0000958738f * (f32)t);
+        r = ((((s8)(int)(54.0f * s)) + 0x53) << 8) | 0xFFFA0000;
+        r |= ((s8)(int)(6.0f * s)) + 0xDD;
+    } else if (FLD8(*em, 0x888) == 1) {
+        t = ((System_timer & 0xF) << 12) & 0xFFFF;
+        r = (((s8)(int)(64.0f * flSin(0.0000958738f * (f32)t)) + 0x48) << 8) | 0xFFF00000;
+    } else {
+        t = ((System_timer & 0x3F) << 10) & 0xFFFF;
+        r = (((s8)(int)(48.0f * flSin(0.0000958738f * (f32)t)) + 0x80) << 8) | 0xFF1000E0;
+    }
+    return r;
+#endif
     if (em->mode == 5) {
         t = (*(u8 *)&System_timer << 8) & 0xFFFF;
         c = ((s8)(int)(32.0f * flSin(0.0000958738f * (f32)t)) + 0x80) & 0xFF;

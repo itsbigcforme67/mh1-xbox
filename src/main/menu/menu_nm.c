@@ -13,6 +13,10 @@ extern u8 room_member_id[];
 void *memset(void *, int, int);
 void se_req(int, int, int);
 #include "version.h"
+#if defined(VERSION_MHG) && !defined(VERSION_MH2)
+#include "cam.h"
+extern CAMW CameraWork;     /* Pit_mv: the clear camera's Select skip flag (G 0x119BF0) */
+#endif
 extern u8 Item_data[327][ITEM_ROW];
 void PlayerStatusWindow(PLW *, u8);
 void DispFrameMessage(void *, int);
@@ -1777,6 +1781,12 @@ void Pit_mv(void) {
     now = FLD16(Psw, 4);
     hold = FLD16(Psw, 0);
     sw = (now | pit_key_repeat(now, hold)) & 0xFFFF;
+#if defined(VERSION_MHG) && !defined(VERSION_MH2)
+    if (((u8 *)lpPit)[0x95] != 0) {     /* G Pit_mv 0x119688: Select (0x4000) is the clear camera's skip key */
+        sw &= 0xBFFF;
+        hold &= 0xBFFF;
+    }
+#endif
     switch (lpPit->x04) {
     case 0:
         lpPit->x04++;
@@ -1897,6 +1907,9 @@ void Pit_mv(void) {
     add_prim2(&ot5, &pit_prim[0], 0, 1);
     add_prim2(&ot6, &pit_prim[1], 0, 1);
     add_prim2(&ot7, &pit_prim[2], 0, 1);
+#if defined(VERSION_MHG) && !defined(VERSION_MH2)
+    ((u8 *)lpPit)[0x95] = CameraWork.sl[4].d.demo.x65;  /* G 0x119BF0 (main 0x1DC7C0 reads 0x3E2085) */
+#endif
 }
 
 #define MIX70 FLD8(*lpPit, 0x70)

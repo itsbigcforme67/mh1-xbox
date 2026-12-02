@@ -180,7 +180,7 @@ static int em_model_col(fl_model *m, const void *em, float f[3])
         const amo_part *ap = &m->amo.part[i];
         rt_em_mat st[32];
         int n = ap->nmatlist < 32 ? ap->nmatlist : 32;
-        if (!rt_em_materials(em, i, n, st))
+        if (!rt_em_materials(em, i, n, ap->matlist, st))
             continue;
         for (k = 0; k < n; k++) {
             const float *cb;
@@ -222,7 +222,7 @@ static void draw_model_attr_em(fl_model *m, int sky, const void *em, int light_c
             continue;
         }
         {
-            int drawn = rt_em_materials(em, i, n, st) || only == i;     /* only: the cut tail, drawn apart */
+            int drawn = rt_em_materials(em, i, n, ap->matlist, st) || only == i;     /* only: the cut tail, drawn apart */
             if (getenv("RT_EM_MAT_TRACE")) {       /* test aid (test_activities em_materials) */
                 uint32_t h = 0;
                 int k;
