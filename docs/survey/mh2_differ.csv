@@ -135,6 +135,7 @@ instructions_differ,file,mh2_module,mh2_addr,functions,functions_same,functions_
 10,mhg/main/set/set21_p6,sub_main,0x00387AC0,1,0,0,49
 10,main/sprite/sysw,sub_main,0x00368C40,10,8,2,158
 11,main/cam/camarea04,game,0x0088A650,1,0,0,20
+11,game/em/em_cmd_r26,game,0x00734100,1,0,0,26
 11,mhg/game/shell/shell00_p1,game,0x006C2AE0,1,0,0,49
 11,mhg/lobby/f/lb_tu_act_p1,lobby,0x00795010,3,2,0,85
 12,mhg/lobby/cnet/cnlbse_p30,lobby,0x00707690,1,0,0,40
@@ -142,7 +143,6 @@ instructions_differ,file,mh2_module,mh2_addr,functions,functions_same,functions_
 12,mhg/main/pl/f_pl_p13,game,0x00716A10,4,3,0,210
 13,mhg/lobby/cnet/cnlbsg_p42,gm_sub,0x0090AAA0,1,0,0,19
 13,mhg/game/tuto/tutorial_p3,game,0x007AC460,1,0,0,22
-13,game/em/em_cmd_r26,game,0x00734100,1,0,0,26
 13,lobby/f/lb_z102,sub_main,0x00368260,2,1,0,29
 14,game/em/em08_ai,game,0x006EDB70,1,0,0,14
 14,mhg/main/font/gfs01_p4,sub_main,0x0036BA40,5,1,4,18
@@ -529,10 +529,10 @@ instructions_differ,file,mh2_module,mh2_addr,functions,functions_same,functions_
 143,main/font/disp2_02,lobby,0x006FADE0,1,0,0,110
 143,mhg/main/omake/omake_b,gm_sub,0x008FBED0,3,1,1,222
 143,game/shell/shell15,game,0x006D7860,6,1,5,259
+144,game/em/em_cmd_r21,game,0x00730540,1,0,0,90
 145,main/menu/menu_slash,sub_main,0x003503F0,1,0,0,123
 145,main/pl/pl_normal2,sub_main,0x003AC6C0,7,1,2,327
 145,mhg/main/pl/f_pl_p27,game,0x0071D360,8,5,0,639
-146,game/em/em_cmd_r21,game,0x00730540,1,0,0,90
 146,mhg/lobby/f/lb_cli_p4,lobby,0x007BCA00,3,0,1,94
 146,main/game/f_gameb,sub_main,0x003274F0,3,0,1,182
 149,mhg/lobby/f/lb_cli_p10,lobby,0x007BCA00,3,0,1,97
@@ -598,8 +598,8 @@ instructions_differ,file,mh2_module,mh2_addr,functions,functions_same,functions_
 233,main/menu/menu41,sub_main,0x00352A00,2,0,0,236
 234,game/em/em07_aib,game,0x007CBBB0,12,9,2,721
 237,mhg/main/pl/f_pl_p11,game,0x00715460,11,6,1,643
+238,game/em/em29,game,0x0073D060,17,3,12,424
 239,mhg/main/pl/f_pl_p43,game,0x00717A60,1,0,0,254
-239,game/em/em29,game,0x0073D060,17,3,12,424
 248,game/em/em08_aid,game,0x007D5CD0,5,3,2,380
 249,game/em/em15_r24,game,0x007B2710,3,0,1,397
 249,mhg/main/pl/f_pl_p8,game,0x00712D50,4,0,0,859

@@ -17,7 +17,7 @@ named for each.
   second (29 Oct). English: 47% official text on 15 Oct; the source order (Freedom first) was decided on 28 Oct
   (docs/DECISIONS.md).
 - **MH2 / Dos.** Main and all 12 overlays rebuild byte-identical (13 of 13, tools/mh2_check.py). 2,319 functions, 7.00%
-  matched (4 Nov, round 6 below). On the PC, `--quest 1014` runs MH2's own quest flow: the hunter walks, the Rathian
+  matched (4 Nov, round 7, 2 Dec below). On the PC, `--quest 1014` runs MH2's own quest flow: the hunter walks, the Rathian
   runs its own command scripts with RT_MH2_EM=1, and both quest end paths finish (the result screen and village are stand-ins).
   Stage 120 starts. Xbox not tried.
 - **Gap in this log:** there are no entries for 16-28 Oct 2026. Decisions of those days are in docs/DECISIONS.md; agent
@@ -1232,3 +1232,31 @@ Two agents, merged into main, full check 47 of 47, carry register, mh2_rebuild, 
 
 Next: round 7 from docs/mh2/shell_route.md (header fixes and gp_ck first, then the route handlers, then shell08); G's
 boss_icon_color, Pit_mv's Select mask, the em10 trade step. Open for the owner: the route angle +0x4000 in G (docs/REVIEW.md).
+
+## 2 Dec 2026: round 7 landed (GFIX2 + ROUTE), plus ten reading-only plans
+
+The two round 7 agents were stopped on 4 Nov with uncommitted work. On 2 Dec each diff was reviewed hunk by hunk against the
+asm by a reading-only agent (no wrong logic found; two small fixes), then merged. Full check 45 of 47 on the first pass: the
+two misses were g_player_meta (the regenerated config/mhg/pc_symbols, now committed) and one test_activities line
+(ashop_buy read "30z" for 300z once under load; the suite then passed 39 of 39 three times in a row: a flake to watch, not
+chased). mh2_check 13 of 13, 7.00%, all hidden muted MH2 runs exit 0.
+- GFIX2 (G): the em10 trade step (lock, lists, messages) with its tables; boss_icon_color's G colours and the grey case;
+  Pit_mv masks Select during the clear camera; trans_box's "unlimited" flag; kind 36's own materials (em36_mat).
+  Not seen in a run yet: trader, boss icon, Select mask, kind 36's look. tools/test_em_mat_g.py is new and not run.
+- ROUTE (MH Dos): EMW fixes (home 0x688, x88B 0x7DF, the 0x3F height byte 0x974, EM_STG_NONE 0xFFFF, em_species_tbl),
+  gp_ck / gp_ptr_ck by stage group, 0x3F's route part, 0xFF cases 4 and 5, shell08's MH2 work layout, tables and init for 25
+  types. G and MH2 no longer add 0x4000 to the route angle (owner OK, docs/REVIEW.md). Not seen in a run yet: a ground
+  route walk, an MH2-form shot. The stage 120 Rathian now runs 28 commands in 30 s (was 68) and 65 in 150 s: no crash, but
+  why the count fell is not looked into.
+- build/sysroot32 was a link into the old mh1-wt/A worktree (removed 4 Nov); rebuilt in place with tools/setup_pc32.sh.
+- Plans written from reading only (draft C not compiled; each marks verified / guessed): docs/mh2/em_cmd2.md (remaining
+  opcodes; x754 is at 0x6A0; 0x48 pauses the script through game 0x709A90), shell08_move.md (move / hit / draw for 25 types),
+  camera_draft.md + camera_draft2.md (CameraWork layout, follow camera, wall test 0x330570, demo runner with 44 ops),
+  result_draft.md (26 steps; reward logic first), items_draft.md (Item_data 921 rows of 0x18; no spill into the box; the
+  fee is charged at the village accept; dmcam.bin loader), village_draft.md + village_draft2.md (Part 1; actions were
+  renumbered; overlay 10 is lbguild.bin), weapons_draft.md (7 Long Sword, 8 Horn, 9 Gunlance, 10 Bow settled; dispatch);
+  docs/mhg_logic_round8.md (G: supply box gate, field combining, Dual Swords, pl_chr_sub speeds, sharpness glow, em09).
+
+Next (build work, one job at a time): MH Dos hunter set-up, items and weapon tables still run G-shaped code on MH2's
+layouts (Set_userdata, ItemCopy, Item_data / Ken_data / Gun_data / Battle_type sizes): fix those first, then x754 and
+em_cmd2's order, then shell08_move. G: the supply box gate, Dual Swords, pl_chr_sub, then the combine cluster.
