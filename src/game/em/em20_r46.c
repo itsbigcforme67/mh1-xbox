@@ -446,7 +446,7 @@ void em_fly08_005F02E0(EMW *em, EM20W *w) {
     s32 temp_v1_2;
     s32 temp_v1_4;
     u8 temp_a2;
-    u8 temp_v1_3;
+    stg_t temp_v1_3;
     FLYNEED *hu;
     FLYNEED *temp_a3;
 
@@ -498,7 +498,7 @@ void em_fly08_005F02E0(EMW *em, EM20W *w) {
         em->work08 = 0x258;
         Em_Next_Stage_Pos(em);
         temp_v1_3 = em->x92F;
-        if ((u16)em->x73A == temp_v1_3 || temp_v1_3 == 0xFF) {
+        if ((u16)em->x73A == temp_v1_3 || temp_v1_3 == EM_STG_NONE) {
             WyvernAreaMove(em);
             em20_act_set(em, 2, 9, 1);
         } else {

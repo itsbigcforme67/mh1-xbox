@@ -681,7 +681,7 @@ void em_fly07_0056ABE0(EMW *em, EM01W *w) {
 }
 
 void em_fly08_0056AD20(EMW *em, EM01W *w) {
-    u8 ar;
+    stg_t ar;
     FLYNEED *h = em_hungry_tbl[em->kind]; FLYNEED *t = em_thirst_tbl[em->kind];
     switch (em->x05) {
     case 0:
@@ -724,7 +724,7 @@ void em_fly08_0056AD20(EMW *em, EM01W *w) {
         em->work08 = 0x258;
         Em_Next_Stage_Pos();
         ar = em->x92F;
-        if ((u16)em->x73A == ar || ar == 0xFF) {
+        if ((u16)em->x73A == ar || ar == EM_STG_NONE) {
             WyvernAreaMove((PLW *)em);
             em01_act_set(em, 2, 9, 1);
         } else {
@@ -764,7 +764,7 @@ void em_fly09_0056AFC0(EMW *em, EM01W *w) {
         em->adj_z = 80.0f;
         w->dang = Em_Calc_angY(em->pos, em->tgt_pos);
         em->ang[1] = w->dang;
-        em->x92F = 0xFF;
+        em->x92F = EM_STG_NONE;
         w->x18 = 1;
         em_area_move_init(em);
         break;

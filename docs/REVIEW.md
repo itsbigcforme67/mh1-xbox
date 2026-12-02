@@ -1189,8 +1189,12 @@ Both games unless marked.
 - The 20 online pages are now G's m2c drafts (src/lobby/gonl/gen). MH1's stay for the MH1 build. Drafts, not compared with anything.
 
 
-## Question: G route angle +0x4000 (4 Nov 2026, not changed yet)
+## Done: G route angle +0x4000 (4 Nov 2026; owner OK the same day, relayed by the coordinator)
 - em_cmd_nm.c's 0xFF case 4 adds 0x4000 (a quarter turn) to the route angle it stores. MH1's asm does this; G's and MH2's
   asm don't (docs/mh2/shell_route.md section 2). So on the PC, G monsters walking a ground route may face a quarter turn
   off from the PS2 game. Fixing it changes how G plays on the PC, so it waits for your OK. **Fix:** guard the +0x4000 with
   `#ifndef VERSION_MHG` (G and MH2 both define VERSION_MHG).
+- **Done** (ROUTE round 7, branch mh2-route): the + 0x4000 now sits under `#ifndef VERSION_MHG` in em_cmd_nm.c's 0xFF case 4
+  (MH1 keeps it; G stores the route's angle as is; MH2 has its own case 4 / 5 under VERSION_MH2, also without it). MH1 and G
+  bytes do not change (em_cmd_nm.c is PC-only). **To revert:** delete the `#ifndef VERSION_MHG` / `#else` branch so the
+  `(rt[em->x882].ang + 0x4000) & 0xFFFF` line applies to G again.

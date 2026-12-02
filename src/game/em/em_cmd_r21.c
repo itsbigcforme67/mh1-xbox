@@ -168,7 +168,7 @@ u8 *em_cmd_target_set(EMW *em, u8 *p) {
         em->x829 = *p++;
         em->x828 = em->x829;
         em->x73A = em->x829;
-        em->x92F = 0xFF;
+        em->x92F = EM_STG_NONE;
         break;
     case 10:
         em->x827 = 3;
@@ -182,7 +182,7 @@ u8 *em_cmd_target_set(EMW *em, u8 *p) {
         }
         em->x828 = em->x829;
         em->x73A = em->x829;
-        em->x92F = 0xFF;
+        em->x92F = EM_STG_NONE;
         break;
     default:
         p++;

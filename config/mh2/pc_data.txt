@@ -30,6 +30,9 @@ em_hit_push_tbl = 0x008B9FC0; // size:0x128
 # {0}, 0x44C638 {1, 0x2A, 0x25}, ...); read by the hunt-group helpers 0x3BBBC0-0x3BC090 (lui/addiu D_0044C800, kind << 2), the
 # shape of G's helpers at 0x4C87C4. data_map.txt's 0x44C860 is its kind-24 entry. Ends where em_base_size starts (HOST round 5)
 hunt_group_tbl = 0x0044C800; // size:0x128 allptr
+# em_species_tbl: G's second name for the same table (config/mhg/pc_data.txt has both at 0x4FEE90); MH2's species helper sub_main
+# 0x3BC090 returns byte 0 of hunt_group_tbl[kind], what G's C reads as *em_species_tbl[kind] (ROUTE round 7)
+em_species_tbl = 0x0044C800; // size:0x128 allptr
 # em_base_size: f32 per kind, 74 kinds (0x44C930..0x44CA58, zero-padded to 0x44CA60); kind 1 (Rathian) 1645.6 as in G (HOST round 5)
 em_base_size = 0x0044C930; // size:0x128
 # motion_set_handle_tbl: MH2's regions are common 0..709, player n 710 + 300n, monster slot n 1910 + 600n (create_pl_motion /
@@ -63,9 +66,40 @@ D_005D4910 = 0x005D4910; // size:0x4 noptr
 # shell08 (fire / beams) attack data, EMCMD round 6: MH2's shell08 init (game 0x6CB310) calls 0x6CB2A0, which does what G's
 # shell08_i line does: pl_atck_data_set_shl(sh, em, (arg is 12 or 24 ? 0 : x07) + D_0089D930[arg], 0x89CFC0). Without these
 # the G code read zeros and the Rathian's first fireball crashed in pl_atck_data_set_shl2. A stand-in: the host runs G's
-# shell08 on MH2's tables; MH2 has more shell types (arg 24 at least; how many is not settled), so only G's 14 are imported.
+# shell08 on MH2's tables. ROUTE round 7: MH2 has 25 types (shell08_i's jump table 0x8DD4E0, docs/mh2/shell_route.md 1.2); its
+# own init (src/game/shell/shell08.c under VERSION_MH2) reads the tables below at 25 entries.
 shell08_tbl = 0x0089CFC0; // size:0x4 allptr
-shell08_atk_no = 0x0089D930; // size:0x1C noptr
+shell08_atk_no = 0x0089D930; // size:0x32 noptr
+# per-type s16 tables, 25 each. time_g / all_time / index / step_g: MH2's first 14 entries equal G's tables of those names
+# (0x6C5D20 / 0x6C5D40 / 0x6C5D60 / 0x6C5D80) value for value, so the order is G's (read with a stdlib script, round 7)
+shell08_num = 0x0089D7B0; // size:0x32 noptr
+shell08_time_g = 0x0089D7F0; // size:0x32 noptr
+shell08_all_time = 0x0089D830; // size:0x32 noptr
+shell08_index = 0x0089D870; // size:0x32 noptr
+shell08_step_g = 0x0089D8B0; // size:0x32 noptr
+# new in MH2, read by shell08_trans only (0x89D8F0); use not traced
+shell08_trans_mh2 = 0x0089D8F0; // size:0x32 noptr
+# MH2's speed / gravity: one f32 per type (rate = (0, 0, speed) turned by the angles, rate_g = (0, gravity, 0)); G's vec3
+# shell08_rate_tbl / shell08_rate_g_tbl have no MH2 table (the symbol view's names for them point at 0x89D9E0 / 0x89E2D0, wrong;
+# MH2's init does not read them)
+shell08_speed_mh2 = 0x0089D970; // size:0x64 noptr
+shell08_grav_mh2 = 0x0089D9E0; // size:0x64 noptr
+shell08_ofs_tbl = 0x0089DA50; // size:0x12C noptr
+shell08_body_tbl = 0x0089CAE0; // size:0x30 allptr
+shell08_data = 0x0089D760; // size:0x48 allptr
+shell08_type12_ofs_g = 0x0089DCE0; // size:0x120 noptr
+shell08_type8_thunder_num = 0x0089DB80; // size:0xC noptr
+rotx_em01 = 0x0089D0A8; // size:0x8 noptr
+roty_em01 = 0x0089D0B0; // size:0x8 noptr
+# type 24's f32 by x07, stored at SHLW+0xC8 (also read at 0x6CFB04, 0x6D1D10)
+shell08_t24_mh2 = 0x0089DE00; // size:0x10 noptr
+# colour / fade pointer lists the symbol view placed wrong: each was checked to hold pointers to the tables named before it
+# (type0_col_data -> 0x89D0C0/0E0/100 = type0_col0..2; type11_col_data -> 0x89D6A0/6C0/6E0; type6_fade_data: 5 pointers
+# 0x89D500..0x89D580, MH1's 0x14 bytes, right before type6_time 0x89D5B8 as in MH1). The view had type0_col_data at 0x89D700
+# (type 11's) and type6_fade_data at 0x89DCD8 (not pointers); type11_col_data was missing (zeros)
+shell08_type0_col_data = 0x0089D120; // size:0xC allptr
+shell08_type11_col_data = 0x0089D700; // size:0xC allptr
+shell08_type6_fade_data = 0x0089D5A0; // size:0x14 allptr
 # MH2's st_mv_ptr_ck (game 0x7083B0, em_cmd_nm.c's NextStage_No_Set for MH2): per kind a pointer to the per-rank neighbour lists,
 # EMCMD round 6; 74 kinds (as the other per-kind tables; the end is not checked)
 D_008BF320 = 0x008BF320; // size:0x128 allptr

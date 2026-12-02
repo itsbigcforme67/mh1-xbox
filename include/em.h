@@ -5,6 +5,10 @@
  * Offsets from matched code (shell18.c). */
 #include "types.h"
 
+/* "no stage" in the stage fields (x829, x92E, x92F): MH2 widened them to u16 and stores 0xFFFF (docs/mh2/em_cmd.md,
+   docs/mh2/shell_route.md 3.3) */
+#define EM_STG_NONE MH2V(0xFF, 0xFFFF)
+
 typedef struct VEC3 {
     f32 x, y, z;
 } VEC3;

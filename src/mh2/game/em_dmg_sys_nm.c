@@ -19,7 +19,8 @@ void em_dur_set();
 #endif
 int game_func_00723F20(), game_func_00709060(), game_func_00725570();
 void game_func_007080D0(), game_func_007241E0();
-int sub_main_func_00379AC0(), sub_main_func_003799A0();
+u16 sub_main_func_00379AC0(u16);
+int sub_main_func_003799A0();
 
 #define DMG(i) (em->dmg[i])
 #define HAGI(i) (em->hagi[i])

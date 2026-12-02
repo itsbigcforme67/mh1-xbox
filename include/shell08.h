@@ -26,6 +26,29 @@ typedef struct SH08P {
 } SH08P;
 
 /* The work that sh->senko (0x18) points at for shell08. */
+#ifdef VERSION_MH2
+/* MH2: two new bytes after x01 push the rest 2 / 4 later (MH2's shell08_i 0x6CB310 and shell08_d 0x6CEF00;
+   docs/mh2/shell_route.md 1.4). x14's place is a guess (+4 like base). */
+typedef struct SH08W {
+    u8 x00;             /* 0x00 type 8: strikes left */
+    u8 x01;             /* 0x01 type 8: strike number; type 1: pitch (<< 8) */
+    u8 x02;             /* 0x02 MH2: cleared by the init, use unknown */
+    u8 x03;             /* 0x03 MH2: cleared by the init, use unknown */
+    s16 prim_no;        /* 0x04 second draw primitive */
+    u8 _pad06[2];
+    PRIM *prim;         /* 0x08 */
+    VEC3 base;          /* 0x0C type 8: centre of the strikes */
+    VEC3 x14;           /* 0x18 type 8: last strike position (place guessed) */
+    u8 _pad24[0x30 - 0x24];
+    s16 joint;          /* 0x30 joint the shot starts from */
+    u16 x2E;            /* 0x32 timer */
+    f32 x30;            /* 0x34 type 1: height the shot hits at; type 15: GetGroundShellHit */
+    s16 char0;          /* 0x38 owner's animation */
+    u8 x36;             /* 0x3A */
+    u8 x37;             /* 0x3B type 1: yaw relative to the owner (<< 8) */
+    SH08P p[1];         /* 0x3C */
+} SH08W;
+#else
 typedef struct SH08W {
     u8 x00;             /* 0x00 type 8: strikes left */
     u8 x01;             /* 0x01 type 8: strike number; type 1: pitch (<< 8) */
@@ -42,6 +65,7 @@ typedef struct SH08W {
     u8 x37;             /* 0x37 type 1: yaw relative to the owner (<< 8) */
     SH08P p[1];         /* 0x38 */
 } SH08W;
+#endif
 
 /* Colour key for shell08_rgba: colours are blended between keys. */
 typedef struct RGBA_KEY {
