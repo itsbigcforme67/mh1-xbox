@@ -725,7 +725,7 @@ pl_camp_pos_g = 0x006CFF80; // size:0x84 noptr   # G pl_init_sub (sub_main 0x4F1
 pl_camp_ang_g = 0x006D0010; // size:0x2C noptr   # the same camps' y angles (s32)
 em20_theft_list_g = 0x006AA920; // size:0x12 noptr   # G item_theft (game 0x618FD0): 9 item ids a thief takes first when the pouch has one; else MH1's rule
 [sub_main]
-em36_mat_tex_tbl = 0x005208D0; // size:0x40 noptr   G em_material_sub kind 36 (sub_main 0x4EC7B8): s16[32], APX picture per model material (rt_em.c em36_mat)
+em36_mat_tex_tbl = 0x005208D0; // size:0x40 noptr   # G em_material_sub kind 36 (sub_main 0x4EC7B8): s16[32], APX picture per model material (rt_em.c em36_mat)
 lit_2540 = 0x00538980; // size:0x28 noptr     # combine box labels: G Pit_disp_item_mix through the cell 0x527BD8; MH1 0x1B. Goes with frame_mixed_item's pc_names line (the old lit_2540 slot)
 lit_2546 = 0x00538A00; // size:0x22 noptr     # combine failed: cell 0x527BF0; MH1 0xB
 lit_4948 = 0x00538B58; // size:0xA noptr      # combination list page number: G disp_mix_list (0x125AF0) cell 0x527C24; MH1 6
