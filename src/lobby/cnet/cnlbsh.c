@@ -441,7 +441,7 @@ SEND_WORK *w;
 char *src;
 int len;
 {
-    char buf[GV(0x108, 0x208)];
+    char buf[GVP(0x108, 0x208)];
     int n;
 
     n = lbs_encode_ex(buf, src, (((w->seq_h << 8) & 0xFFFF) + w->seq_l) & 0xFFFF, len & 0xFFFF, CnetSys_w.xfee);
@@ -457,7 +457,7 @@ SEND_WORK *w;
 char *src;
 int len;
 {
-    char buf[GV(0x108, 0x208)];
+    char buf[GVP(0x108, 0x208)];
     int n;
 
     n = lbs_encode_ex(buf, src, (((w->seq_h << 8) & 0xFFFF) + w->seq_l) & 0xFFFF, len & 0xFFFF, CnetSys_w.xfee);

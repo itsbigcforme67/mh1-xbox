@@ -1260,3 +1260,39 @@ chased). mh2_check 13 of 13, 7.00%, all hidden muted MH2 runs exit 0.
 Next (build work, one job at a time): MH Dos hunter set-up, items and weapon tables still run G-shaped code on MH2's
 layouts (Set_userdata, ItemCopy, Item_data / Ken_data / Gun_data / Battle_type sizes): fix those first, then x754 and
 em_cmd2's order, then shell08_move. G: the supply box gate, Dual Swords, pl_chr_sub, then the combine cluster.
+
+## 3 Dec 2026: AngryToddler313's G matching work merged (branch g-fork, not in main yet)
+
+A fork (AngryToddler313/mh1-xbox, branch claude/mhg-decomp-tjvfyr) matched G from an 18 Oct base: 371 commits, all 7 G
+modules still byte-identical. Merged into a branch cut from main (2 Dec). G 20.575% -> 31.426% (5,755 of 13,801
+functions); the new G parts also carry into MH Dos: 7.00% -> 7.36%. No registration of the fork had to be dropped.
+- Checked from clean object folders: MH1 5 of 5 identical, G 7 of 7, MH Dos carry register from an empty cache +
+  mh2_rebuild + mh2_check 13 of 13. PC builds: MH1, MH1 online, G, G online, MH Dos. Hidden muted runs:
+  test_all_quests 138 10 pass, test_all_quests_g 100 of 100, test_gvillage 16 of 16, three MH Dos runs (walk, monsters,
+  monster next to the hunter) exit 0, check_kr_returns 0 for MH1 and G, check_g_tables 0, check_gwx 0.
+  tools/test_online_g.sh (one client, local test server) OK.
+  Not run here: tools/full_check.sh, the Xbox builds, the other online tests (two clients, room, hunt, MH1), the
+  other MH Dos runs.
+- tools/build.py only rebuilds an object when its .c is newer: a header edit, or an edit to a file a src/mhg wrapper
+  includes, is not seen. Empty build/src, build/mhg/src or build/mh2/src before trusting a byte check after such an edit.
+- The fork had no MH1 disc, so MH1 was never built there. Two things broke and are fixed: lb_plz2.c getUserInfo was
+  compiled out of MH1 (its G_PART guard sat inside `#ifdef MHG_PS2`), and `(T *)GV(0xMH1, 0xG)` casts stayed raw PS2
+  addresses in the MH1 / MH Dos PC builds (tools/pc_abs.py now reads GV, GVP and MH2V(GV(..), ..)).
+- The fork's first-line `#include "g_alias.h"` made GV the MH1 value in the G PC online build's lobby client (MHG_NET
+  is set by lbnet.h, later). lbnet.h now redefines GV; the pairs the fork added in src/lobby/cnet are GVP (PS2 G only),
+  so the online client compiles to what it was before the merge (compared file by file with gcc -E).
+- The fork's code under plain VERSION_MHG also changes the G PC build: about 160 functions in 60 files (eft12, em revive
+  macros, fade, font, soft keyboard, chat, menus, sound packs, hunter rank, character edit, flfnt's six layers, cw
+  offsets through CW_OFS in lb_cli). Compared function by function (gcc -E of both trees): 97 of them are in registered,
+  byte-matching G parts; about 60 are not (39 in no part, 21 in a part the fork left unregistered: src/mhg holds 167
+  wrapper files that config/mhg/c_files.txt does not list). Those 60 are the fork's reading of G, not checked by bytes:
+  most of lb_cli's callbacks, em01 / em15 / em17 act_set, em08_fly_act_set, eft12_i04, shell09_m, Join_pl_chk,
+  GetPlayerShagamiData, load_stage_hit, Menu_chatcnfg_i, menu_equip_get_equip_g, pick_kosuu_sel_chk.
+  One of them broke the PC: act_set revived on the act number alone (the fork dropped main's kind == 5 test), so a
+  living kind 17 jumped to its return point on stage 90 (quests 26, 30, 34, 10043 failed). The PC keeps the kind test
+  (EMG_REVIVE_ACT in em_revive_g.h); the PS2 G form is the fork's and is not registered.
+- For the owner / next reading: (1) G's em27 and em16 dmg04 use motions 0x23 / 0x24 by the fork's matches, the PC G
+  build still plays 0x25 / 0x26 there; (2) whether G's act_set really revives on the act number alone (em01, em15, em17, em27: the fork's forms
+  are unregistered; main's PC code tests kind 5); (3) lbnet.h: the fork swaps CNET_BURST res / cnt for PS2 G ("assumed"), the
+  PC online build keeps main's order; (4) tools/mhg_parts.py now only compiles the MH1 form of a file (the fork could
+  not compare with MH1), so run the MH1 byte check after using it.

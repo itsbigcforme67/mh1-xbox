@@ -1,5 +1,5 @@
 /* G: several cnlbs wrappers call the G function whose map name is a neighbour's (the names of the cnLBS_Read_* / Piece*
- * requests in config/mhg/symbols/lobby.txt look shifted); GV() names the G symbol at the address G calls. */
+ * requests in config/mhg/symbols/lobby.txt look shifted); GVP() names the G symbol at the address G calls. */
 /* cnlbs, run 1: _cnet_RecvFromLbs_NoticeMailMessage .. _cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60 (lobby.bin 0x005A2A20-0x005A6EC4): the matching functions of cnlbs_nm.c. */
 #include "lbnet_proto.h"
 #ifdef MHG_NET
@@ -26,7 +26,7 @@ int cnLBS_SendMessage(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_SendMail, __cnet_SendReq_RoomSetExplain)(arg0, arg1);
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_SendMail, __cnet_SendReq_RoomSetExplain)(arg0, arg1);
         return slot;
     }
     return -1;
@@ -655,7 +655,7 @@ void _cnet_RecvFromLbs_BothPlazaStatus(void) {
 #endif
         CnetSys_w.plaza[id - 1].flags |= 2;
     }
-    _cnet_Return_CallBack(GV(0x10, 0x16));
+    _cnet_Return_CallBack(GVP(0x10, 0x16));
 }
 #endif
 
@@ -718,7 +718,7 @@ int cnLBS_PlazaExit(int arg0) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg0);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceExit(0), __cnet_SendReq_PieceExit());
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_PieceExit(0), __cnet_SendReq_PieceExit());
         return slot;
     }
     return -1;
@@ -770,7 +770,7 @@ int cnLBS_Get_LobbyCount(u16 *arg0) {
 #if !defined(G_PART) || G_PART == 90
 void _cnet_RecvFromLbs_AnswerLobbyNumOfLobby(void) {
     if (CNW(s8, 0xFEC) == 0) {
-        GV(__cnet_Recv_NumOfPiece, lobby_func_005BF880)(CNWP(0x4050));
+        GVP(__cnet_Recv_NumOfPiece, lobby_func_005BF880)(CNWP(0x4050));
     }
     _cnet_Return_CallBack(0);
 }
@@ -781,7 +781,7 @@ int cnLBS_Read_LobbyName(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceName(1, arg0), __cnet_SendReq_PieceJoinUser(2, arg0));
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_PieceName(1, arg0), __cnet_SendReq_PieceJoinUser(2, arg0));
         return slot;
     }
     return -1;
@@ -873,7 +873,7 @@ void _cnet_RecvFromLbs_BothLobbyStatus(void) {
     u16 id;
 
     if (CnetSys_w.rres == 0) {
-        GV(__cnet_Recv_PieceStatus, lobby_func_005BF8D0)(&id, &st);
+        GVP(__cnet_Recv_PieceStatus, lobby_func_005BF8D0)(&id, &st);
         CnetSys_w.lobby[id - 1].id = id;
         CnetSys_w.lobby[id - 1].status = st;
         CnetSys_w.last_id = id;
@@ -882,7 +882,7 @@ void _cnet_RecvFromLbs_BothLobbyStatus(void) {
 #endif
         CnetSys_w.lobby[id - 1].flags |= 2;
     }
-    _cnet_Return_CallBack(GV(0x15, 0x1F));
+    _cnet_Return_CallBack(GVP(0x15, 0x1F));
 }
 #endif
 
@@ -891,7 +891,7 @@ int cnLBS_Read_LobbyExplain(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceExplain(1, arg0), __cnet_SendReq_PieceName(2, arg0));
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_PieceExplain(1, arg0), __cnet_SendReq_PieceName(2, arg0));
         return slot;
     }
     return -1;
@@ -904,12 +904,12 @@ void _cnet_RecvFromLbs_AnswerLobbyExplain(void) {
     u16 id;
 
     if (CnetSys_w.rres == 0) {
-        GV(__cnet_Recv_PieceExplain, lobby_func_005E3BE0)(&id, buf);
+        GVP(__cnet_Recv_PieceExplain, lobby_func_005E3BE0)(&id, buf);
         CnetSys_w.lobby[id - 1].id = id;
         strcpy((u8 *)&CnetSys_w + ((id - 1) * 0x164) + CNOE(0x4EAC), buf);
         CnetSys_w.lobby[id - 1].flags |= 8;
     }
-    _cnet_Return_CallBack(GV(0x16, 0x13));
+    _cnet_Return_CallBack(GVP(0x16, 0x13));
 }
 #endif
 
@@ -945,7 +945,7 @@ int cnLBS_LobbyExit(int arg0) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg0);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceExit, lobby_func_005AD450)(1);
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_PieceExit, lobby_func_005AD450)(1);
         return slot;
     }
     return -1;
@@ -997,7 +997,7 @@ int cnLBS_Get_RoomCount(u16 *arg0) {
 #if !defined(G_PART) || G_PART == 89
 void _cnet_RecvFromLbs_AnswerRoomNumOfRoom(void) {
     if (CNW(s8, 0xFEC) == 0) {
-        GV(__cnet_Recv_NumOfPiece, __cnet_Recv_Byte)(CNWP(0x4052));
+        GVP(__cnet_Recv_NumOfPiece, __cnet_Recv_Byte)(CNWP(0x4052));
     }
     _cnet_Return_CallBack(0);
 }
@@ -1008,7 +1008,7 @@ int cnLBS_Read_RoomJoinUser(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceJoinUser(2, arg0), lobby_func_005AE360(arg0));
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_PieceJoinUser(2, arg0), lobby_func_005AE360(arg0));
         return slot;
     }
     return -1;
@@ -1041,7 +1041,7 @@ int cnLBS_Read_RoomStatus(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceStatus(2, arg0), __cnet_SendReq_RoomProperty(arg0));
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_PieceStatus(2, arg0), __cnet_SendReq_RoomProperty(arg0));
         return slot;
     }
     return -1;
@@ -1061,7 +1061,7 @@ void _cnet_RecvFromLbs_BothRoomStatus(void) {
     u16 id;
 
     if (CnetSys_w.rres == 0) {
-        GV(__cnet_Recv_PieceStatus, __cnet_Recv_WordByte)(&id, &st);
+        GVP(__cnet_Recv_PieceStatus, __cnet_Recv_WordByte)(&id, &st);
         CnetSys_w.room[id - 1].id = id;
         CnetSys_w.room[id - 1].status = st;
         CnetSys_w.last_id = id;
@@ -1070,7 +1070,7 @@ void _cnet_RecvFromLbs_BothRoomStatus(void) {
 #endif
         CnetSys_w.room[id - 1].flags |= 2;
     }
-    _cnet_Return_CallBack(GV(0x1A, 0x12));
+    _cnet_Return_CallBack(GVP(0x1A, 0x12));
 }
 #endif
 
@@ -1141,12 +1141,12 @@ void _cnet_RecvFromLbs_BothRoomExplain(void) {
     u16 id;
 
     if (CnetSys_w.rres == 0) {
-        GV(__cnet_Recv_PieceExplain, lobby_func_005BF910)(&id, buf);
+        GVP(__cnet_Recv_PieceExplain, lobby_func_005BF910)(&id, buf);
         CnetSys_w.room[id - 1].id = id;
         strcpy((u8 *)&CnetSys_w + ((id - 1) * 0x164) + CNOE(0x6224), buf);
         CnetSys_w.room[id - 1].flags |= 8;
     }
-    _cnet_Return_CallBack(GV(0x1B, 0x20));
+    _cnet_Return_CallBack(GVP(0x1B, 0x20));
 }
 #endif
 
@@ -1199,10 +1199,10 @@ void _cnet_RecvFromLbs_BothRoomJoinInfo(void) {
         int r = GetRecvData16(&id, recv_work);
         p = &CnetSys_w.room[id - 1];
         /* G stores the last four words one slot on (one more word after ri[0]) */
-        GetRecvData16(&p->ri[0] + GV(4, 5), GetRecvData16(&p->ri[0] + GV(2, 3), GetRecvData16(&p->ri[0] + GV(3, 4), GetRecvData16(&p->ri[0] + GV(1, 2), GetRecvData16(&p->ri[0], r)))));
+        GetRecvData16(&p->ri[0] + GVP(4, 5), GetRecvData16(&p->ri[0] + GVP(2, 3), GetRecvData16(&p->ri[0] + GVP(3, 4), GetRecvData16(&p->ri[0] + GVP(1, 2), GetRecvData16(&p->ri[0], r)))));
         p->flags |= 0x20;
     }
-    _cnet_Return_CallBack(GV(0x1D, 0x21));
+    _cnet_Return_CallBack(GVP(0x1D, 0x21));
 }
 #endif
 
@@ -1239,7 +1239,7 @@ int arg1;
 #if !defined(G_PART) || G_PART == 91
 void _cnet_RecvFromLbs_AnswerRoomCreate(void) {
     if (CNW(s8, 0xFEC) == 0) {
-        GV(__cnet_SetEntryFloorInfo, __cnet_ClearEntryFloorInfo)(2);
+        GVP(__cnet_SetEntryFloorInfo, __cnet_ClearEntryFloorInfo)(2);
     }
     _cnet_Return_CallBack(0);
 }
@@ -1270,7 +1270,7 @@ int cnLBS_Set_RoomRuleFinish(int arg0) {
 #ifdef MHG_NET
         CnetSys_w.bg[slot].cmd = gnet_660C_req();     /* G's split name of this send is its 6881 request (G's login) */
 #else
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_RoomSetFinish, g_SendReq_005BCE20)();
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_RoomSetFinish, g_SendReq_005BCE20)();
 #endif
         return slot;
     }
@@ -1335,7 +1335,7 @@ int cnLBS_RoomExit(int arg0) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg0);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceExit, lobby_func_005AD450)(2);
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_PieceExit, lobby_func_005AD450)(2);
         return slot;
     }
     return -1;
@@ -1350,7 +1350,7 @@ int cnLBS_Read_RoomProperty(int arg0, int arg1) {
 #ifdef MHG_NET
         CnetSys_w.bg[slot].cmd = gnet_630D_req(arg0);  /* G reads a lobby's attribute here (630D, G 0x5AC5B0), not 650A */
 #else
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_RoomProperty, __cnet_SendReq_RoomCreate)(arg0);
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_RoomProperty, __cnet_SendReq_RoomCreate)(arg0);
 #endif
         return slot;
     }
@@ -1549,7 +1549,7 @@ int cnLBS_Read_RoomNamePermission(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_RoomNamePermission, __cnet_SendReq_RoomSetName)(arg0);
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_RoomNamePermission, __cnet_SendReq_RoomSetName)(arg0);
         return slot;
     }
     return -1;
@@ -1673,7 +1673,7 @@ void _cnet_RecvFromLbs_BothRoomPasswordInfo(void) {
         CnetSys_w.last_pwinfo = pw;   /* G keeps no last password info */
 #endif
     }
-    _cnet_Return_CallBack(GV(0x1E, 0x22));
+    _cnet_Return_CallBack(GVP(0x1E, 0x22));
 }
 #endif
 
@@ -1909,7 +1909,7 @@ void _cnet_RecvFromLbs_AnswerRuleListPermission(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_Recv_ByteByte(&n, &v);
         CnetSys_w.ruletbl.e[n].perm = v;
-        CnetSys_w.ruletbl.e[n].flags |= GV(8, 4);
+        CnetSys_w.ruletbl.e[n].flags |= GVP(8, 4);
     }
     _cnet_Return_CallBack(0);
 }
@@ -1937,7 +1937,7 @@ void _cnet_RecvFromLbs_AnswerRuleListNumOf(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_Recv_ByteByte(&n, &v);
         CnetSys_w.ruletbl.e[n].numof = v;
-        CnetSys_w.ruletbl.e[n].flags |= GV(4, 8);
+        CnetSys_w.ruletbl.e[n].flags |= GVP(4, 8);
     }
     _cnet_Return_CallBack(0);
 }

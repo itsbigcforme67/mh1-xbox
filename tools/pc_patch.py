@@ -65,7 +65,7 @@ PATCHES = {
     ],
     # the menu step tables are called without arguments; the steps read the menu work (a0 left over)
     "src/lobby/b/lb_bz131.c": [
-        ("    ((int (**)())&ranking_jmp_175)[F(u8, arg0, 2)]();", "    ((int (**)())&ranking_jmp_175)[F(u8, arg0, 2)](arg0);"),
+        ("    ((int (**)())&ranking_jmp_175)[F(u8, arg0, GV(2, 0x22))]();", "    ((int (**)())&ranking_jmp_175)[F(u8, arg0, GV(2, 0x22))](arg0);"),
     ],
     # a0 = em left over (were -D macros in build_pc.sh; clang rejects the
     # macro expanding inside the K&R prototype, so patch the calls only)

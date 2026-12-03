@@ -332,7 +332,7 @@ int cnLBS_Send_ChatMessageTU(int arg0, int arg1, int arg2, int arg3) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg3);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendSet_ChatMessageTU, __cnet_SendSet_ChatBinaryTU)(arg0, arg1, arg2);
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendSet_ChatMessageTU, __cnet_SendSet_ChatBinaryTU)(arg0, arg1, arg2);
         return slot;
     }
     return -1;
@@ -403,7 +403,11 @@ void _cnet_RecvFromLbs_NoticeChatBinaryTU(void) {
 
 #if !defined(G_PART) || G_PART == 48
 void _cnet_RecvFromLbs_MatchStart(void) {
+#ifdef MHG_PS2     /* (the G matching work's reading; this function is in no G part, and the PC G online build keeps MH1's jump) */
     CNEVT(1, 0);
+#else
+    _cnetEvent_JumpCallBack(1, 0);
+#endif
 }
 #endif
 
@@ -431,7 +435,7 @@ int __cnet_SendReq_MatchEntry(int arg0) {
 
 #if !defined(G_PART) || G_PART == 45
 void _cnet_RecvFromLbs_MatchEntry(void) {
-    _cnet_Return_CallBack(GV(0, 1));
+    _cnet_Return_CallBack(GVP(0, 1));
 }
 #endif
 

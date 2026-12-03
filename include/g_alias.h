@@ -13,6 +13,10 @@
 #define GSLOT(mh1, g) (g)
 /* any other constant that differs in G (sound effect numbers, counts, ...) */
 #define GV(mh1, g) (g)
+/* the same for the PS2 G build only: a pair found while matching G that the G PC online build (MHG_NET, where GV gives
+ * G's value) does not take yet: G functions the PC has no C for, callback and command numbers its lobby client was not
+ * tested with */
+#define GVP(mh1, g) (g)
 /* G reads these strings through a pointer cell in its data (the MH1 sources use the array itself); the symbols are
  * PROVIDEd at the G addresses in config/mhg/g_names.txt, so only the PS2 G build uses them */
 extern void *gptr_002EC620[];
@@ -33,6 +37,7 @@ extern void *gptr_00527BF4[];
 #else
 #define GSTR(mh1, cell) (mh1)
 #define GSLOT(mh1, g) (mh1)
+#define GVP(mh1, g) (mh1)
 #if defined(VERSION_MHG) && defined(MHG_NET)
 /* the G PC online build's lobby-server client (lbnet.h, cnlbs01/03): G's command indices and work sizes, as on the
  * PS2 (the PC imports G's command tables and CnetSys_w from G's lobby.bin; docs/network.md "G online") */

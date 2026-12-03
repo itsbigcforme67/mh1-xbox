@@ -64,10 +64,18 @@ void em_status_init(EMW *);
         }                                                               \
     } while (0)
 
-/* act_set(em, 4..6, 3, ..) (G checks only the act number): the revival itself, then the em's start point (init) */
+/* act_set(em, 4..6, n, ..): the revival itself, then the em's start point (init). The G matching work (Dec 2026) reads
+ * G's code as checking only the act number; the act_set functions of em01 / em15 / em17 / em27 are in no registered G
+ * part yet, so that reading is not byte-checked. The PC G build keeps the kind test (5 = die): without it
+ * test_all_quests_g 26 / 30 / 34 / 10043 sent the living kind 17 to its return point on stage 90 (3 Dec 2026). */
+#ifdef MHG_PS2
+#define EMG_REVIVE_ACT(kind, no, n) ((u16)(no) == (n))
+#else
+#define EMG_REVIVE_ACT(kind, no, n) ((u16)(kind) == 5 && (u16)(no) == (n))
+#endif
 #define EMG_ACT_REVIVE(em, kind, no, init)                              \
     do {                                                                \
-        if ((u16)(no) == 3 && Quest_enemy_revival_ck(em) == 1) {        \
+        if (EMG_REVIVE_ACT(kind, no, 3) && Quest_enemy_revival_ck(em) == 1) { \
             Quest_enemy_revival_set(em);                                \
             em_status_init(em);                                         \
             init(em);                                                   \

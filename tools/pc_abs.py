@@ -27,12 +27,12 @@ CAST = re.compile(r"\(\s*(\w+(?:\s*\*)+)\s*\)\s*0x([0-9A-Fa-f]{6,8})\b")
 # MH2V(mh1, mh2): on MH1 and G the MH1 address stands (done first, or CAST would not see it). The MH1 side may itself be a
 # GV(mh1, g) pair: MH2V(GV(0xMH1, 0xG), 0xMH2).
 ADDR = r"0x[0-9A-Fa-f]{6,8}"
-GVPAIR = r"GV\(\s*" + ADDR + r"\s*,\s*" + ADDR + r"\s*\)"
+GVPAIR = r"GVP?\(\s*" + ADDR + r"\s*,\s*" + ADDR + r"\s*\)"
 MH2V_ADDR = re.compile(r"\bMH2V\(\s*(" + ADDR + "|" + GVPAIR + r")\s*,\s*0x[0-9A-Fa-f]+\s*\)")
 # GV(mh1, g) outside VERSION=mhg (MH1, and MH2 where the PC build's GV is the MH1 value): the MH1 address stands
-GV_ADDR = re.compile(r"\bGV\(\s*(" + ADDR + r")\s*,\s*" + ADDR + r"\s*\)")
-# VERSION=mhg: `(T *)GV(0xMH1, 0xG)` (include/g_alias.h) is the same kind of literal, with G's address given
-GVCAST = re.compile(r"\(\s*(\w+(?:\s*\*)+)\s*\)\s*GV\(\s*0x([0-9A-Fa-f]{6,8})\s*,\s*0x([0-9A-Fa-f]{6,8})\s*\)")
+GV_ADDR = re.compile(r"\bGVP?\(\s*(" + ADDR + r")\s*,\s*" + ADDR + r"\s*\)")
+# VERSION=mhg: `(T *)GV(0xMH1, 0xG)` (include/g_alias.h; GVP too) is the same kind of literal, with G's address given
+GVCAST = re.compile(r"\(\s*(\w+(?:\s*\*)+)\s*\)\s*GVP?\(\s*0x([0-9A-Fa-f]{6,8})\s*,\s*0x([0-9A-Fa-f]{6,8})\s*\)")
 
 
 def main_mhg(src):

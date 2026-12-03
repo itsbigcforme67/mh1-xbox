@@ -7,6 +7,12 @@
 #define MHG_NET 1       /* GV() gives G's values in the G PC online build (g_alias.h) */
 #endif
 #include "g_alias.h"
+#if defined(MHG_NET) && !defined(MHG_PS2)
+/* a file that included g_alias.h before this header (most do since the G matching work put it on their first line)
+ * got GV = the MH1 value there: from here on it is G's, as when this header came first */
+#undef GV
+#define GV(mh1, g) (g)
+#endif
 /* G's layout of the lobby-server client's work (CnetSys_w, CNO): the PS2 G build, and the G PC online build, whose
  * lobby client runs on G's lobby.bin data and G's new handlers (written from G's code with G's offsets) */
 #if defined(MHG_PS2) || defined(MHG_NET)

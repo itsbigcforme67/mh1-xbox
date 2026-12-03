@@ -417,7 +417,11 @@ void em17_act_set(EMW *em, int kind, u16 no, u16 arg) {
     case 5:
     case 6:
 #ifdef VERSION_MHG      /* G em17_act_set (game 0x604C30): its die act is 4 */
+#ifdef MHG_PS2
         if (no == 4 && Quest_enemy_revival_ck(em) == 1) {     /* G checks only the act number */
+#else
+        if ((u16)kind == 5 && no == 4 && Quest_enemy_revival_ck(em) == 1) {     /* (the PC keeps the kind test: em_revive_g.h) */
+#endif
             Quest_enemy_revival_set(em);
             em_status_init(em);
             game_func_00606800(em);

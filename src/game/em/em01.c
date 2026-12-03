@@ -523,8 +523,8 @@ void em01_act_set(EMW *em, int kind, u16 no, u16 arg) {
     case 5:
     case 6:
 #ifdef VERSION_MHG      /* G em01_act_set (game 0x5A64D0): die act 3 brings the monster back */
-        /* G em01 checks only the act number, not the kind */
-        if ((u16)no == 3 && Quest_enemy_revival_ck(em) == 1) {
+        /* G em01 checks only the act number, not the kind (the PC keeps the kind test: em_revive_g.h) */
+        if (EMG_REVIVE_ACT(kind, no, 3) && Quest_enemy_revival_ck(em) == 1) {
             Quest_enemy_revival_set(em);
             em_status_init(em);
             game_func_00590920(em);

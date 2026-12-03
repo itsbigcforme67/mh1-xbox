@@ -380,7 +380,7 @@ void __cnet_Recv_PieceName(void *a, void *b) {
 
 #if !defined(G_PART) || G_PART == 43
 void __cnet_Recv_PieceJoinUser(void *a, void *b) {
-    GV(GetRecvData16, GetRecvDataString)(b, GetRecvData16(a, recv_work));
+    GVP(GetRecvData16, GetRecvDataString)(b, GetRecvData16(a, recv_work));
 }
 #endif
 
@@ -633,7 +633,7 @@ int cnLBS_Read_MatchEntryJoinUser(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_MatchEntryUser, lobby_func_005AE230)(arg0);
+        CnetSys_w.bg[slot].cmd = GVP(__cnet_SendReq_MatchEntryUser, lobby_func_005AE230)(arg0);
         return slot;
     }
     return -1;
@@ -659,11 +659,11 @@ void _cnet_RecvFromLbs_AnswerMatchEntryUser(void) {
     u16 id;
 
     if (CnetSys_w.rres == 0) {
-        GetRecvData16(&CnetSys_w.room[id - 1].mb + GV(0, 1), GetRecvData16(&CnetSys_w.room[id - 1].ma + GV(0, 1), GetRecvData16(&id, recv_work), id));   /* G: 2 bytes on */
+        GetRecvData16(&CnetSys_w.room[id - 1].mb + GVP(0, 1), GetRecvData16(&CnetSys_w.room[id - 1].ma + GVP(0, 1), GetRecvData16(&id, recv_work), id));   /* G: 2 bytes on */
         CnetSys_w.room[id - 1].flags |= 0x40;
         CnetSys_w.last_id = id;
     }
-    _cnet_Return_CallBack(GV(0x21, 0x26));
+    _cnet_Return_CallBack(GVP(0x21, 0x26));
 }
 #endif
 
@@ -675,10 +675,10 @@ void _cnet_RecvFromLbs_NoticeMatchEntryUser(void) {
     if (CnetSys_w.rres == 0) {
         id = CNW(u8, 0x4060);
         s0 = (u8 *)&CnetSys_w + ((id - 1) * 0x164);
-        GetRecvData16(s0 + GV(CNO(0x61DE), 0x9960), GetRecvData16(s0 + GV(0x61DC, 0x995E), recv_work));   /* G: room[].ma / mb two bytes on */
+        GetRecvData16(s0 + GVP(CNO(0x61DE), 0x9960), GetRecvData16(s0 + GVP(0x61DC, 0x995E), recv_work));   /* G: room[].ma / mb two bytes on */
         CnetSys_w.last_id = id;
     }
-    _cnet_Return_CallBack(GV(0x21, 0x26));
+    _cnet_Return_CallBack(GVP(0x21, 0x26));
 }
 #endif
 
