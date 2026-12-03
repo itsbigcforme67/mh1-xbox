@@ -1,4 +1,5 @@
 /* lb_gpc05 - plaza chat 0x0060E180-0x0060E2A4: Plaza_disp_ReibunEdit. Whole file in lb_pc.c. */
+#include "g_alias.h"
 #include "lobby_f.h"
 #ifndef __MWERKS__
 signed char SoftKeyboard_move();   /* (declared before its first use) */
@@ -7,8 +8,8 @@ extern char PitMenu[];
 /* plaza chat log state bytes (bss 0x39DADE..) */
 #define PZ_HEAD (*(u8 *)0x39DADE)   /* newest entry index */
 #define PZ_COUNT (*(u8 *)0x39DADF)  /* number of entries */
-#define PZ_TOP (*(u8 *)0x39DAE0)    /* first visible entry */
-#define PZ_ATEND (*(u8 *)0x39DAE1)  /* window shows the last entry */
+#define PZ_TOP (*(u8 *)GV(0x39DAE0, 0x2FF2B7))    /* first visible entry */
+#define PZ_ATEND (*(u8 *)GV(0x39DAE1, 0x2FF2B8))  /* window shows the last entry */
 #define PZ_ARROWS (*(u8 *)0x39DAE2) /* bit0 scroll down arrow, bit1 scroll up arrow, bit2/3 scrolled this frame */
 void SoftKeyboard_pos_set(f32, int);
 int SoftKeyboard_set();
@@ -72,7 +73,7 @@ int Plaza_disp_ReibunEdit(int arg) {
     y = 0xA4;
     do {
         flfntLocate(0xDA, y);
-        Reibun_print(0x16, *(int *)(p + 0xC));
+        Reibun_print(GV(0x16, 0x2C), *(int *)(p + 0xC));
         n -= 1;
         p += 0x10;
         y = (s16)(y + 0x16);

@@ -14,7 +14,7 @@
 
 
 
-#ifdef VERSION_MH2
+#if defined(VERSION_MH2) || (defined(VERSION_MHG) && defined(__MWERKS__))
 int Lb_put_set01(int n) {
     if (lb_sys.x72 == 0) {
         set01_set2(lb_set01_msg[n]);

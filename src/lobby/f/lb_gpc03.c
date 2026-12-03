@@ -1,4 +1,8 @@
 /* lb_gpc03 - item box / plaza chat / eft25 0x0060DFA0-0x0060E180: Plaza_log_id_chk, Plaza_ReibunEdit_i, Plaza_ReibunEdit_mv. Whole file in lb_pc.c. */
+#include "g_alias.h"
+#ifdef MHG_PS2
+unsigned char lobby_func_0058F660();
+#endif
 #include "lobby_f.h"
 #ifndef __MWERKS__
 signed char SoftKeyboard_move();   /* (declared before its first use) */
@@ -7,8 +11,8 @@ extern char PitMenu[];
 /* plaza chat log state bytes (bss 0x39DADE..) */
 #define PZ_HEAD (*(u8 *)0x39DADE)   /* newest entry index */
 #define PZ_COUNT (*(u8 *)0x39DADF)  /* number of entries */
-#define PZ_TOP (*(u8 *)0x39DAE0)    /* first visible entry */
-#define PZ_ATEND (*(u8 *)0x39DAE1)  /* window shows the last entry */
+#define PZ_TOP (*(u8 *)GV(0x39DAE0, 0x2FF2B7))    /* first visible entry */
+#define PZ_ATEND (*(u8 *)GV(0x39DAE1, 0x2FF2B8))  /* window shows the last entry */
 #define PZ_ARROWS (*(u8 *)0x39DAE2) /* bit0 scroll down arrow, bit1 scroll up arrow, bit2/3 scrolled this frame */
 void SoftKeyboard_pos_set(f32, int);
 int SoftKeyboard_set();
@@ -99,7 +103,7 @@ void Plaza_ReibunEdit_i(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 2
 int Plaza_ReibunEdit_mv(int arg) {
     s8 r;
     int pad;
@@ -108,7 +112,7 @@ int Plaza_ReibunEdit_mv(int arg) {
     e = &reibun_edit;
     switch (reibun_edit.state) {
     case 0:
-        e->sel = Reibun_select_mv(arg, e->sel);
+        e->sel = GV(Reibun_select_mv, lobby_func_0058F660)(arg, e->sel);
         if ((u16)pad & 0x40) {
             e->b2 = 0;
             e->sel = 0;

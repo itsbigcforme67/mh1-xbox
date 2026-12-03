@@ -1,4 +1,5 @@
 /* cnlbs, run 7: __cnet_Login_Return .. __cnet_RecvFromLbs (lobby.bin 0x005AADE0-0x005AD61C): the matching functions of cnlbs_nm.c. */
+#include "g_alias.h"
 #include "lbnet_proto.h"
 #pragma readonly_strings on
 
@@ -19,6 +20,18 @@ void __cnet_Login_Return(void) {
         CnetSys_w.burst[0].cb(res, &res);
     }
 }
+#endif
+
+#if !defined(G_PART) || G_PART == 52
+#ifdef MHG_PS2
+/* G 0x5B01E0 (the map calls it __cnet_SendSet_TelephoneNumber): command 32 with the byte at CnetSys_w+0x10D2 */
+void g_SendSet_005B01E0(void) {
+    SetSendCommand(&send_work, 32);
+    SetSendData8(&send_work, *((u8 *)&CnetSys_w + 0x10D2));
+    SetSendCommandLen(&send_work);
+    Write_Socket(&send_work);
+}
+#endif
 #endif
 
 #if !defined(G_PART)
@@ -314,12 +327,12 @@ void _cnet_RecvFromLbs_NoticeChatBinary(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 46
 int cnLBS_Send_ChatMessageTU(int arg0, int arg1, int arg2, int arg3) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg3);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = __cnet_SendSet_ChatMessageTU(arg0, arg1, arg2);
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendSet_ChatMessageTU, __cnet_SendSet_ChatBinaryTU)(arg0, arg1, arg2);
         return slot;
     }
     return -1;
@@ -388,9 +401,9 @@ void _cnet_RecvFromLbs_NoticeChatBinaryTU(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 48
 void _cnet_RecvFromLbs_MatchStart(void) {
-    _cnetEvent_JumpCallBack(1, 0);
+    CNEVT(1, 0);
 }
 #endif
 
@@ -416,9 +429,9 @@ int __cnet_SendReq_MatchEntry(int arg0) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 45
 void _cnet_RecvFromLbs_MatchEntry(void) {
-    _cnet_Return_CallBack(0);
+    _cnet_Return_CallBack(GV(0, 1));
 }
 #endif
 
@@ -446,11 +459,24 @@ int cnLBS_Read_MatchInfomation(int cb) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 49
 void _cnet_RecvFromLbs_MatchJoin(void) {
     u8 v;
     R7 res;
     if (CnetSys_w.burst[GV(7, 9)].state != 0) {
+#ifdef MHG_PS2
+        /* G: reads the byte in place and asks for the side only on a 2 answer */
+        if (CnetSys_w.rcat == 2) {
+            if (CnetSys_w.rres == 0) {
+                __cnet_Recv_Byte(CNWP(0x30310));
+                __cnet_SendReq_MatchPlSide(0);
+            } else {
+                res.val = -1;
+                __cnet_Recv_ServerMessage();
+                __cnet_Return_MatchInformation(res);
+            }
+        }
+#else
         if (CnetSys_w.rcat == 2) {
             if (CnetSys_w.rres == 0) {
                 __cnet_Recv_Byte(&v);
@@ -463,16 +489,33 @@ void _cnet_RecvFromLbs_MatchJoin(void) {
             }
         }
         __cnet_SendReq_MatchPlSide(0);
+#endif
     }
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 50
 void _cnet_RecvFromLbs_MatchPlSide(void) {
     u8 v;
     R7 res;
 
     if (CnetSys_w.burst[GV(7, 9)].state != 0) {
+#ifdef MHG_PS2
+        /* G: asks for the opponent only on a 2 answer */
+        if (CnetSys_w.rcat == 2) {
+            if (CnetSys_w.rres == 0) {
+                __cnet_Recv_Byte(&v);
+                if (v != 0) v -= 1;
+                CNW(u8, 0x30311) = v;
+                pl_infoget_ctr = 1;
+                __cnet_SendReq_MatchOpponentInfo(1);
+            } else {
+                res.val = -1;
+                __cnet_Recv_ServerMessage();
+                __cnet_Return_MatchInformation(res);
+            }
+        }
+#else
         if (CnetSys_w.rcat == 2) {
             if (CnetSys_w.rres == 0) {
                 __cnet_Recv_Byte(&v);
@@ -487,6 +530,7 @@ void _cnet_RecvFromLbs_MatchPlSide(void) {
         }
         pl_infoget_ctr = 1;
         __cnet_SendReq_MatchOpponentInfo(1);
+#endif
     }
 }
 #endif
@@ -921,13 +965,17 @@ int idx;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 51
 void _cnet_Return_CallBack(arg)
 int arg;
 {
     CNET_RES res;
 
+#ifdef MHG_PS2
+    if (CnetSys_w.rcat == 0x10 || CnetSys_w.rcat == 1) {   /* G: category 1 too */
+#else
     if (CnetSys_w.rcat == 0x10) {
+#endif
         if (arg != 0) {
             _cnetEvent_JumpCallBack(arg, 0);
         }
@@ -1028,7 +1076,7 @@ int __cnetSub_Get_RestBgWork(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 47
 int __cnet_RecvFromLbs(int cmd, int from, int cat, int x) {
     int i;
     int c16;
@@ -1059,4 +1107,25 @@ int __cnet_RecvFromLbs(int cmd, int from, int cat, int x) {
     }
     return 0;
 }
+#endif
+
+#if !defined(G_PART) || G_PART == 53
+#ifdef MHG_PS2
+/* G only */
+void BsWorkTrans();
+void lobby_func_005B16E0() {
+    BsWorkTrans(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 54
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005B02C0() {
+    SetSendCommand(&send_work, 34);
+    SetSendCommandLen(&send_work);
+    Write_Socket(&send_work);
+}
+#endif
 #endif

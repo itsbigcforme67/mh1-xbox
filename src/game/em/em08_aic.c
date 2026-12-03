@@ -1,5 +1,6 @@
 /* em08_ai, run 3: em_act00_0059A7B0 .. em_mv01_0059C310 (game.bin 0x0059A7B0-0x0059C47C). Matching functions of em08_ai_nm.c (that file holds the
  * whole code including the near-matches); see it for the description. */
+#include "g_alias.h"
 #include "version.h"
 #include "em.h"
 #include "game.h"
@@ -287,6 +288,7 @@ void toride_eff_set(EMW *);
         ty[i] = 0xFF;     \
     } while (0)
 
+#if !defined(G_PART) || G_PART == 1
 void em_act00_0059A7B0(EMW *em, EM08W *w) {
     int t;
 
@@ -313,7 +315,9 @@ void em_act00_0059A7B0(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act01_0059A880(EMW *em, EM08W *w) {
     switch (em->x05) {
     case 0:
@@ -338,7 +342,9 @@ void em_act01_0059A880(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act02_0059A960(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -363,7 +369,9 @@ void em_act02_0059A960(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act03_0059AA10(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -418,7 +426,9 @@ void em_act03_0059AA10(EMW *em, EM08W *w) {
     }
     em_thirst_add(em, 0xDE);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act04_0059AD80(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -452,7 +462,9 @@ void em_act04_0059AD80(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act05_0059AE70(EMW *em, EM08W *w) {
     s32 temp_v1;
 
@@ -489,7 +501,9 @@ void em_act05_0059AE70(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act06_0059AF80(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -515,7 +529,9 @@ void em_act06_0059AF80(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act07_0059B050(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -532,7 +548,9 @@ void em_act07_0059B050(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act08_0059B0D0(EMW *em, EM08W *w) {
     f32 v[4];
     s32 temp_v0;
@@ -569,7 +587,9 @@ void em_act08_0059B0D0(EMW *em, EM08W *w) {
         sound_call_sub_005A3CA0(em, 0x57, 0x23);
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act09_0059B210(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -601,7 +621,9 @@ void em_act09_0059B210(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act10_0059B300(EMW *em, EM08W *w) {
     f32 v[4];
     s32 temp_v0;
@@ -638,7 +660,9 @@ void em_act10_0059B300(EMW *em, EM08W *w) {
         sound_call_sub_005A3CA0(em, 0x57, 0x23);
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act11_0059B440(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -670,7 +694,9 @@ void em_act11_0059B440(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act12_0059B530(EMW *em, EM08W *w) {
     s32 temp_v1;
 
@@ -707,7 +733,9 @@ void em_act12_0059B530(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act13_0059B640(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -733,7 +761,9 @@ void em_act13_0059B640(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act14_0059B710(EMW *em, EM08W *w) {
     f32 va[4];
     f32 vb[4];
@@ -793,7 +823,9 @@ void em_act14_0059B710(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act15_0059B920(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -819,7 +851,9 @@ void em_act15_0059B920(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act16_0059B9F0(EMW *em, EM08W *w) {
     f32 va[4];
     f32 vb[4];
@@ -879,7 +913,9 @@ void em_act16_0059B9F0(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act17_0059BC00(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -905,7 +941,9 @@ void em_act17_0059BC00(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act18_0059BCD0(EMW *em, EM08W *w) {
     s32 temp_v1;
 
@@ -945,7 +983,9 @@ void em_act18_0059BCD0(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act19_0059BE30(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -971,7 +1011,9 @@ void em_act19_0059BE30(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em_act20_0059BF00(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -992,7 +1034,7 @@ void em_act20_0059BF00(EMW *em, EM08W *w) {
                 em->x828 = em->x951;
                 em->x829 = em->x952;
                 cmd_target_kind_set(em, em->tgt_pos);
-                em->_pad9F4[0xC] = 1;
+                em->_pad9F4[GV(0xC, 0xE)] = 1;
                 em_niku_eat_set(em);
                 em_hungry_add(em, 0x2710);
             }
@@ -1006,7 +1048,7 @@ void em_act20_0059BF00(EMW *em, EM08W *w) {
             em->x828 = em->x951;
             em->x829 = em->x952;
             cmd_target_kind_set(em, em->tgt_pos);
-            em->_pad9F4[0xC] = 1;
+            em->_pad9F4[GV(0xC, 0xE)] = 1;
             em_niku_eat_set(em);
             em_hungry_add(em, 0x2710);
             em08_act_set(em, 0, 0x28, 4);
@@ -1014,7 +1056,9 @@ void em_act20_0059BF00(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_act40_0059C080(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -1039,7 +1083,9 @@ void em_act40_0059C080(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_act21_0059C140(EMW *em, EM08W *w) {
 
     switch (em->x05) {
@@ -1057,7 +1103,9 @@ void em_act21_0059C140(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_mv00_0059C1D0(EMW *em, EM08W *w) {
     f32 v[4];
 
@@ -1081,7 +1129,9 @@ void em_mv00_0059C1D0(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_mv01_0059C310(EMW *em, EM08W *w) {
     f32 v[4];
 
@@ -1111,7 +1161,9 @@ void em_mv01_0059C310(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_mv02_0059C480(EMW *em, EM08W *w) {
     u32 d;
 
@@ -1163,3 +1215,4 @@ void em_mv02_0059C480(EMW *em, EM08W *w) {
         break;
     }
 }
+#endif

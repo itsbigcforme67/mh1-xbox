@@ -1,4 +1,5 @@
 /* lb_c03 - lobby small helpers 0x005CB360-0x005CB384: Lb_menu_quest_info. Whole file in lb_c.c. */
+#include "g_alias.h"
 #include "lobby_f.h"
 
 
@@ -21,8 +22,8 @@ void Lb_menu_quest_info(s32 *p) {
 }
 #else
 void Lb_menu_quest_info(s32 *p) {
-    *(s32 **)0x3C74D4 = p;
-    *(s32 *)0x3C7450 = p[4];
-    *(s32 *)0x3C7454 = p[2];
+    *(s32 **)GV(0x3C74D4, 0x32D0A4) = p;
+    *(s32 *)GV(0x3C7450, 0x32D020) = p[4];
+    *(s32 *)GV(0x3C7454, 0x32D024) = p[2];
 }
 #endif

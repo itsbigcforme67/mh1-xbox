@@ -1,5 +1,6 @@
 /* em07_ai, run 5: sound_call_005937E0 .. ef_move_sub_00593B30 (game.bin 0x005937E0-0x00599C04). Matching functions of em07_ai_nm.c (that file holds the
  * whole code including the near-matches); see it for the description. */
+#include "g_alias.h"
 #include "em.h"
 #include "game.h"
 #include "fl.h"
@@ -191,6 +192,7 @@ static void ef_move_sub_00593B30(EMW *em, EM07W *w);
         em->uvty[i] = 0xFF; \
     } while (0)
 
+#if !defined(G_PART) || G_PART == 1
 static void em_uvmove(EMW *em) {
     int i;
 
@@ -233,6 +235,7 @@ static void em_uvmove(EMW *em) {
         }
     }
 }
+#endif
 
 void net_send_em(EMW *, int, int);
 int Quest_clear_ck(int);
@@ -276,6 +279,7 @@ void em07_main_sub(EMW *em);
         ty[i] = 0xFF;     \
     } while (0)
 
+#if !defined(G_PART) || G_PART == 1
 static void sound_call_005937E0(EMW *em, int frame, int se, int joint, int vol) {
     f32 pos[3];
 
@@ -284,33 +288,41 @@ static void sound_call_005937E0(EMW *em, int frame, int se, int joint, int vol) 
         Em_se_req2(em, se, 0, pos, vol, 0);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void sound_call_mov(EMW *em, int f0, int f1, int se, int joint, int vol) {
     f32 pos[3];
 
     sound_call_005937E0(em, f0, se, joint, vol);
-    if (em_frame_check3(em, 0, (f32)f0, (f32)f1) && (*(u16 *)MH2V(0x3F340E, 0x6ADCD0) % 4) == 0) {
+    if (em_frame_check3(em, 0, (f32)f0, (f32)f1) && (*(u16 *)MH2V(GV(0x3F340E, 0x35ED3E), 0x6ADCD0) % 4) == 0) {
         flmatGetTrans(pos, (u8 *)em->mdl->bone + joint * 400);
         Em_se_req2(em, se, 0, pos, vol, 1);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 void sound_call_mov2(EMW *em, int f0, int f1, int se, int joint, int vol) {
     f32 pos[3];
 
     sound_call_005937E0(em, f0, se, joint, vol);
-    if (em_frame_check3(em, 1, (f32)f0, (f32)f1) && (*(u16 *)MH2V(0x3F340E, 0x6ADCD0) % 4) == 0) {
+    if (em_frame_check3(em, 1, (f32)f0, (f32)f1) && (*(u16 *)MH2V(GV(0x3F340E, 0x35ED3E), 0x6ADCD0) % 4) == 0) {
         flmatGetTrans(pos, (u8 *)em->mdl->bone + joint * 400);
         Em_se_req2(em, se, 0, pos, vol, 1);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void quake_call_00593A90(EMW *em, int frame, int v) {
     if (em_frame_check(em, (f32)frame, 0)) {
         Em_set_quake_sub(em, v);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void move_default_00593AE0(EMW *em) {
     f32 (*uv)[3] = (f32 (*)[3])((u8 *)em + 0x5C0);
     u16 *tm = (u16 *)((u8 *)em + 0x5F0);
@@ -333,7 +345,9 @@ static void move_default_00593AE0(EMW *em) {
     tm[3] = 0xFFFF;
     ty[3] = 0xFF;
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void ef_move_sub_00593B30(EMW *em, EM07W *w) {
 
     if (em->char0 != w->anim) {
@@ -1677,7 +1691,9 @@ static void ef_move_sub_00593B30(EMW *em, EM07W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em07_effect_move(EMW *em) {
     u8 e = em->ex[1];
     EM07W *w = (EM07W *)em->ex;
@@ -1692,3 +1708,4 @@ void em07_effect_move(EMW *em) {
     }
     em_uvmove(em);
 }
+#endif

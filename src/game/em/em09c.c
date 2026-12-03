@@ -4,12 +4,17 @@
  * shells, damage reactions, death and revival), em09_main (damage system), em09_main_sub
  * (mode dispatch) and the per-animation sound/effect script ef_move_sub. Names of the steps
  * follow the split; field meanings are guesses. */
+#include "g_alias.h"
 #include "version.h"
 #include "em.h"
 #include "game.h"
 #include "pl.h"
 #include "plf.h"
 #include "fl.h"
+#ifdef MHG_PS2
+#include "quest.h"
+int Event_flag_ck(int);
+#endif
 
 /* Per-monster work at EMW+0x444. */
 typedef struct EM09W {
@@ -63,6 +68,9 @@ int shell02_set(EMW *, int);
 void em_rate_add_g(EMW *);
 void flvecRotY(f32 *, f32);
 void em09_act_set();
+#ifdef MHG_PS2
+void game_func_005D6680(EMW *em);     /* G: em09 mode 6 has its own handler */
+#endif
 void em_escape_mind_set(EMW *, u8, u8);
 void em_cmd_reset(EMW *);
 void em_ikari_add(EMW *, s16);
@@ -102,6 +110,15 @@ int em09_dir_calc(s32 *, s32 *, int);
 void oikake_ck(EMW *em);
 void em09_act_set();
 
+#ifdef MHG_PS2
+void game_func_005D58B0(EMW *em);
+#endif
+
+#ifdef MHG_PS2
+void game_func_005D4210(EMW *em);
+#endif
+
+#if !defined(G_PART) || G_PART == 12
 static int item_theft_005A8540(EMW *em, PLW *pl, EM09W *w) {
     int list[20];
     int n;
@@ -114,13 +131,23 @@ static int item_theft_005A8540(EMW *em, PLW *pl, EM09W *w) {
     if (Quest_clear_ck(1)) {
         return 0;
     }
-    if (Pl_Skill_ck(pl, 0x2B) == 1) {
+    if (Pl_Skill_ck(pl, GV(0x2B, 0x2A)) == 1) {
         return 0;
     }
+#ifdef MHG_PS2 /* G: item numbers of G, and a second item it takes first */
+    if ((s16)Pl_item_num_ck(pl, 0x87) > 0) {
+        w->item = 0x87;
+        w->item_num = -1;
+    } else if ((s16)Pl_item_num_ck(pl, 0xB2) > 0) {
+        w->item = 0xB2;
+        w->item_num = -1;
+    } else {
+#else
     if (Pl_item_num_ck(pl, 0x47) > 0) {
         w->item = 0x47;
         w->item_num = -1;
     } else {
+#endif
         i = 0;
         n = 0;
         for (; i < 20; i++) {
@@ -143,7 +170,9 @@ static int item_theft_005A8540(EMW *em, PLW *pl, EM09W *w) {
     set01_set(1, 6, w->item);
     return 1;
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 static void item_return(EMW *em, EM09W *w) {
     if (w->item != -1) {
         switch ((u16)Pl_item_stack(w->pl, (u16)w->item, (s16)-w->item_num)) {
@@ -165,9 +194,14 @@ static void item_return(EMW *em, EM09W *w) {
             }
             break;
         }
+#ifdef MHG_PS2
+        w->item = -1;       /* G: the stolen item goes back only once */
+#endif
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act00_005A87D0(EMW *em, int unused) {
     switch (em->x05) {
     case 0:
@@ -184,7 +218,9 @@ static void em_act00_005A87D0(EMW *em, int unused) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act01_005A8860(EMW *em, int unused) {
     switch (em->x05) {
     case 0:
@@ -200,7 +236,9 @@ static void em_act01_005A8860(EMW *em, int unused) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act02_005A88E0(EMW *em, int n) {
     switch (em->x05) {
     case 0:
@@ -218,7 +256,9 @@ static void em_act02_005A88E0(EMW *em, int n) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act05_005A89B0(EMW *em, int unused) {
     switch (em->x05) {
     case 0:
@@ -233,7 +273,9 @@ static void em_act05_005A89B0(EMW *em, int unused) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act06_005A8A30(EMW *em, int unused) {
     switch (em->x05) {
     case 0:
@@ -254,7 +296,9 @@ static void em_act06_005A8A30(EMW *em, int unused) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act07_005A8B10(EMW *em, int unused) {
     switch (em->x05) {
     case 0:
@@ -268,7 +312,9 @@ static void em_act07_005A8B10(EMW *em, int unused) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act08_005A8B80(EMW *em, int unused) {
     switch (em->x05) {
     case 0:
@@ -283,7 +329,9 @@ static void em_act08_005A8B80(EMW *em, int unused) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act09_005A8C20(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -304,7 +352,9 @@ static void em_act09_005A8C20(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act10_005A8CE0(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -320,7 +370,9 @@ static void em_act10_005A8CE0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act11_005A8D70(EMW *em) {
     EM09W *w = (EM09W *)em->ex;
 
@@ -345,7 +397,9 @@ static void em_act11_005A8D70(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act12_005A8E30(EMW *em) {
     f32 v[3];
 
@@ -368,7 +422,9 @@ static void em_act12_005A8E30(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_act13_005A8F00(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -385,7 +441,9 @@ static void em_act13_005A8F00(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 13
 static void em_act14_005A8F90(EMW *em) {
     EM09W *w;
     switch (em->x05) {
@@ -399,10 +457,24 @@ static void em_act14_005A8F90(EMW *em) {
         }
         break;
     case 2:
+#ifndef MHG_PS2
         w = (EM09W *)em->ex;
+#endif
         em->x40C = 10;
         em->x40E = 10;
         if (em->x194 == 0) {
+#ifdef MHG_PS2 /* G: the thief comes back instead of leaving */
+            w = (EM09W *)em->ex;
+            if (w->x4B == 1) {
+                pull_em_yobi(w->x28);
+            }
+            if (w->item != -1) {
+                Item_stolen((s32)w->pl, (u16)w->item, w->item_num);
+            }
+            em_status_init(em);
+            em09_init(em);
+            Quest_enemy_revival_set(em);
+#else
             Quest_enemy_escape(em);
             em->x04++;
             em->x01 = 0;
@@ -412,11 +484,14 @@ static void em_act14_005A8F90(EMW *em) {
             if (w->item != -1) {
                 Item_stolen((s32)w->pl, (u16)w->item, w->item_num);
             }
+#endif
         }
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 8
 static void em_move00_005A90A0(EMW *em) {
     em->mode_old = em->mode;
     em->x15_old = em->x15;
@@ -436,8 +511,12 @@ static void em_move00_005A90A0(EMW *em) {
     case 12: em_act12_005A8E30(em); break;
     case 13: em_act13_005A8F00(em); break;
     case 14: em_act14_005A8F90(em); break;
+#ifdef MHG_PS2
+    case 15: game_func_005D4210(em); break;
+#endif
     }
 }
+#endif
 
 #define TURN(em, spd) \
     do { \
@@ -446,6 +525,7 @@ static void em_move00_005A90A0(EMW *em) {
         cpRotMatrix((em)->ang, (f32 *)(em)->mat); \
     } while (0)
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mov00_005A91E0(EMW *em) {
     EM09W *w = (EM09W *)em->ex;
 
@@ -466,7 +546,9 @@ static void em_mov00_005A91E0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mov01_005A92D0(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -494,7 +576,9 @@ static void em_mov01_005A92D0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mov02_005A9410(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -512,7 +596,9 @@ static void em_mov02_005A9410(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mov04_005A94F0(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -533,7 +619,9 @@ static void em_mov04_005A94F0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mov05_005A9630(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -551,7 +639,9 @@ static void em_mov05_005A9630(EMW *em) {
     }
     cpRotMatrix(em->ang, (f32 *)em->mat);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mov06_005A9700(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -570,7 +660,9 @@ static void em_mov06_005A9700(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mov07_005A97E0(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -589,7 +681,9 @@ static void em_mov07_005A97E0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mov08_005A98C0(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -611,7 +705,9 @@ static void em_mov08_005A98C0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mov09_005A99B0(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -631,7 +727,9 @@ static void em_mov09_005A99B0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_mov10(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -653,7 +751,9 @@ void em_mov10(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_mov11(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -672,7 +772,9 @@ void em_mov11(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_mov12(EMW *em) {
     EM09W *w = (EM09W *)em->ex;
 
@@ -696,10 +798,12 @@ void em_mov12(EMW *em) {
         break;
     }
 }
+#endif
 
 void em_mov10(EMW *);
 void em_mov11(EMW *);
 void em_mov12(EMW *);
+#if !defined(G_PART) || G_PART == 2
 static void em_move01_005A9D90(EMW *em) {
     switch (em->x15) {
     case 0: em_mov00_005A91E0(em); break;
@@ -716,7 +820,9 @@ static void em_move01_005A9D90(EMW *em) {
     case 12: em_mov12(em); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_fly00_005A9E90(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -735,7 +841,9 @@ static void em_fly00_005A9E90(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_move02_005A9F30(EMW *em) {
     switch (em->x15) {
     case 0:
@@ -743,6 +851,7 @@ static void em_move02_005A9F30(EMW *em) {
         break;
     }
 }
+#endif
 
 #define ATK_FLY_START(em) \
     do { \
@@ -758,6 +867,7 @@ static void em_move02_005A9F30(EMW *em) {
         em->x3C0[2] = 0.0f; \
     } while (0)
 
+#if !defined(G_PART) || G_PART == 2
 static void em_atk00_005A9F70(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -812,7 +922,9 @@ static void em_atk00_005A9F70(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_atk01_005AA1F0(EMW *em) {
     EM09W *w = (EM09W *)em->ex;
 
@@ -864,7 +976,9 @@ static void em_atk01_005AA1F0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_atk02_005AA420(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -913,16 +1027,26 @@ static void em_atk02_005AA420(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 9
 static void em_move03_005AA670(EMW *em) {
     switch (em->x15) {
     case 0: em_atk00_005A9F70(em); break;
     case 1: em_atk01_005AA1F0(em); break;
     case 2: em_atk02_005AA420(em); break;
     case 3: em_atk01_005AA1F0(em); break;
+#ifdef MHG_PS2
+    case 4: game_func_005D58B0(em); break;
+#endif
+#ifdef MHG_PS2
+    case 5: game_func_005D58B0(em); break;
+#endif
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_dm00_005AA700(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -944,7 +1068,9 @@ static void em_dm00_005AA700(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_dm01_005AA7D0(EMW *em) {
     FLMAT mat;
     f32 in[3];
@@ -996,7 +1122,9 @@ static void em_dm01_005AA7D0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_dm02_005AA990(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -1018,7 +1146,9 @@ static void em_dm02_005AA990(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_dm03_005AAA60(EMW *em) {
     EM09W *w = (EM09W *)em->ex;
 
@@ -1065,7 +1195,9 @@ static void em_dm03_005AAA60(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_move04_005AAC30(EMW *em) {
     switch (em->x15) {
     case 0: em_dm00_005AA700(em); break;
@@ -1074,7 +1206,9 @@ static void em_move04_005AAC30(EMW *em) {
     case 3: em_dm03_005AAA60(em); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_die00_005AACC0(EMW *em) {
     EM09W *w = (EM09W *)em->ex;
     FLMAT mat;
@@ -1141,7 +1275,9 @@ static void em_die00_005AACC0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_die01_005AAF20(EMW *em) {
     EM09W *w = (EM09W *)em->ex;
 
@@ -1180,7 +1316,9 @@ static void em_die01_005AAF20(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 10
 static void em_die_rev_005AB090(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -1196,11 +1334,20 @@ static void em_die_rev_005AB090(EMW *em) {
         Quest_enemy_revival_set(em);
         switch (em->stg) {
         case 6:
+#ifdef MHG_PS2
+        case 0x49:
+        case 0x4B:
+#endif
             Quest_enemy_escape(em);
             em->x04++;
             em->x01 = 0;
             break;
         default:
+#ifdef MHG_PS2      /* G: the kind 12 variant stands */
+            if (em->type == 12) {
+                em_act_set(em, 0, 1);
+            } else
+#endif
             if (em->type & 0x10) {
                 em09_act_set(em, 1, 2, 0);
             }
@@ -1209,7 +1356,9 @@ static void em_die_rev_005AB090(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 static void em_move05_005AB180(EMW *em) {
     switch (em->x15) {
     case 0: em_die00_005AACC0(em); break;
@@ -1217,9 +1366,11 @@ static void em_move05_005AB180(EMW *em) {
     case 2: em_die_rev_005AB090(em); break;
     }
 }
+#endif
 
 void em09_main_sub(EMW *em);
 
+#if !defined(G_PART) || G_PART == 11
 void em09_main(EMW *em) {
     EM09W *w = (EM09W *)em->ex;
     u8 dmg[4];
@@ -1327,6 +1478,13 @@ void em09_main(EMW *em) {
         }
     }
 #endif
+#ifdef MHG_PS2      /* G: quest 10028, kind 23 on stage 69, before event 20: scripted act */
+    if (quest_w.no == 10028 && em->kind == 23 && em->stg == 69 && !Event_flag_ck(20)) {
+        if (game_w.info_stop == 1 && em->mode != 6) {
+            em09_act_set(em, 6, 0, 1);
+        }
+    } else
+#endif
     switch (em->x734) {
     case 3:
         if (em->x839 != 0) {
@@ -1344,6 +1502,7 @@ sub:
         em->x6FF = 0;
     }
 }
+#endif
 
 #if defined(VERSION_MHG) && !defined(__MWERKS__)
 /* G game 0x5D65E0 (agent D, 21 Oct 2026): act 6/0, kind 23's scene in quest 10028: idle until the demo's flag 20 */
@@ -1372,6 +1531,7 @@ static void em09_g_demo00(EMW *em) {
 }
 #endif
 
+#if !defined(G_PART) || G_PART == 6
 void em09_main_sub(EMW *em) {
     switch (em->mode) {
     case 0: em_move00_005A90A0(em); break;
@@ -1383,23 +1543,29 @@ void em09_main_sub(EMW *em) {
 #if defined(VERSION_MHG) && !defined(__MWERKS__)
     case 6: if (em->x15 == 0) em09_g_demo00(em); break;     /* G game 0x5D6680 */
 #else
-    case 6: em_move00_005A90A0(em); break;
+    case 6: GV(em_move00_005A90A0, game_func_005D6680)(em); break;
 #endif
     case 7: em_move00_005A90A0(em); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 static void move_default_005AB6E0(EMW *em) {
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 static void sound_call_005AB6F0(EMW *em, int frame, int se) {
     if (em_frame_check(em, (f32)frame, 0)) {
         Em_se_req2(em, se, 0, em->pos, 6, 0);
     }
 }
+#endif
 
 /* Sound and effect script per animation (sound_call(em, frame, se) plays
  * the sound once the animation reaches the frame). */
+#if !defined(G_PART)
 void ef_move_sub_005AB750(EMW *em, EM09W *w) {
     if (em->char0 != w->anim) {
         w->anim = em->char0;
@@ -1696,3 +1862,4 @@ void ef_move_sub_005AB750(EMW *em, EM09W *w) {
         break;
     }
 }
+#endif

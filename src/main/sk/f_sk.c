@@ -32,6 +32,10 @@ static void setup_rw_sub(int);
 static void sk_board_ptr_replace(void);
 void sk_conv_init(char *);
 s8 sk_get_key_code();
+#ifdef MHG_PS2
+extern s8 gtbl_002A5FD4[];   /* G: row per key code (main data 0x2A5FD4) */
+void func_0020F240(void);
+#endif
 static void sk_kbd_act_exec(void);
 static void sk_kbd_act_kill();
 static void sk_skb_exec();
@@ -49,7 +53,11 @@ static void sk_init_mode(u8);
 void HardKeyboard_move(void);
 int Softkey_free_1(void *, void *, int);
 void hk_key_f3(void *);
+#ifdef MHG_PS2
+void hk_key_f4();
+#else
 void hk_key_f4(void *);
+#endif
 void hk_key_space(int);
 void kbd_plt1_move(u8 *, int, void *);
 void kbd_reibun_input_sub(int, int, void *);
@@ -106,6 +114,12 @@ void kbd_disp_input(f32, s16);
 int hk_cursor_check();
 typedef struct KM { u8 b0; u8 b1; union { u16 w; struct { u8 lo; u8 hi; } s; } v; } KM;
 static int key_mask_check(KM *);
+#ifdef MHG_PS2
+int func_0020C3B0(KM *);    /* G: per-palette character masks */
+int func_0020C400(KM *);
+int func_0020C450(KM *);
+int func_0020C520(KM *);
+#endif
 extern u8 moji_size[][4];
 extern char lit_1221_0036E5C8[];
 void flps0008(void *);
@@ -147,13 +161,21 @@ int Softkey_free_1(void *a, void *b, int c) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 12
 s8 sk_get_key_code() {
     u8 *l;
 
     SKS8(0x2E) = *(s8 *)(*(u8 **)(SKP(0) + 8) + ((SKB(0x24) << 2) + SKB(0x25)));
     SKP(4) = *(u8 **)(SKP(0) + 4) + SKS8(0x2E) * 8;
     SKP(8) = *(u8 **)(SKP(0) + 0) + SKS8(0x2E) * 4;
+#ifdef MHG_PS2
+    /* G (main 0x208DC0): the row of the +0xC table comes from a byte table; no +0x10 mode byte */
+    if (*(u8 **)(SKP(0) + 0xC) != 0) {
+        SKP(0xC) = *(u8 **)(SKP(0) + 0xC) + gtbl_002A5FD4[SKS8(0x2E)] * 16;
+    } else {
+        SKP(0xC) = 0;
+    }
+#else
     if (*(u8 **)(SKP(0) + 0xC) != 0) {
         SKP(0xC) = *(u8 **)(SKP(0) + 0xC) + (SKS8(0x2E) - 12) * 16;
     } else {
@@ -162,14 +184,23 @@ s8 sk_get_key_code() {
     if (!(*(SKP(0) + 0x10) & 0x80)) {
         SKB(0x34) = *(SKP(0) + 0x10) & 0x7F;
     }
+#endif
     return SKS8(0x2E);
 }
 #endif
 
-#if !defined(G_PART)
+#ifdef MHG_PS2
+extern u8 D_002EF650;       /* G: a soft keyboard flag in small data (gp-13600) */
+void func_00208EB0(void);   /* G only (main 0x208EB0) */
+#endif
+#if !defined(G_PART) || G_PART == 11
 void SoftKeyboard_init(void) {
     lpSKey = softkeyboard;
     SKB(0x37) = 0;
+#ifdef MHG_PS2
+    D_002EF650 = 0;
+    func_00208EB0();
+#endif
     SoftkeyAppInit();
 }
 #endif
@@ -346,13 +377,38 @@ asm static void sk_moji_input(u8 *key)
 #endif
 
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 17
 static void sk_reibun_input(void) {
     char buf[0x100];
+#ifndef MHG_PS2
     u8 *r = SKP(0xC);
+#endif
     int s;
     int n;
 
+#ifdef MHG_PS2
+    /* G: nothing on the last row; the etc data is refreshed first and the 0x4B bit 1 state ended by main 0x20F240
+     * instead of cmd_kakutei_all; 0x29 is not refreshed */
+    if (SKB(0x25) == ((u8 *)gtbl_002A5FD4)[7]) {
+        return;
+    }
+    sk_set_etc_data();
+    if (SKP(0xC) == 0) {
+        return;
+    }
+    if (*(u8 *)(lpSKey + 0x4B) & 2) {
+        func_0020F240();
+    }
+    s = *(s32 *)(SKP(0xC) + 0xC);
+    if (s == 0) {
+        SK_SE(0x15);
+        return;
+    }
+    strcpy(buf, (char *)s);
+    n = kbd_insert(lpSKey + SKO(0x44), buf, SKU16(0x2A), SKU16(0x3A));
+    SKU16(0x2A) = SKU16(0x2A) + n;
+    SK_SE(0x16);
+#else
     if (r != 0) {
         cmd_kakutei_all();
         s = *(s32 *)(SKP(0xC) + 0xC);
@@ -366,6 +422,7 @@ static void sk_reibun_input(void) {
         SKS8(0x29) = *(SKP(0) + 0x10) & 0x7F;
         SK_SE(0x16);
     }
+#endif
 }
 #endif
 
@@ -472,13 +529,27 @@ done:
 #endif
 
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 13
 void sk_speaking(int a, int b, void *c) {
     if (SKB(0x158) != 0) {
         cmd_kakutei_all();
         SK_SE(0x16);
         return;
     }
+#ifdef VERSION_MHG
+    {
+        /* G (main 0x20A5B0): a word in G's 8 new bytes at 0x44: positive keeps the sound 0x15 and returns, negative is cleared */
+        s32 *w = (s32 *)(lpSKey + 0x44);
+        if (*w != 0) {
+            if (*w < 0) {
+                *w = 0;
+            } else {
+                SK_SE(0x15);
+                return;
+            }
+        }
+    }
+#endif
     SKS8(0x32) = 1;
     if (SKB(0x158) == 0 && SKB(0x44) == 0) {
         SK_SE(0x15);
@@ -607,12 +678,62 @@ asm void DispSoftkeyboard(int scale)
 #endif
 
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 19
 void kbd_plt1_move(u8 *c, int a, void *b) {
     if (palette_ng_sub2(c[3], lpSKey + SKO(0x1F), lpSKey + SKO(0x1E)) != 0) {
         SK_SE(0x15);
         return;
     }
+#ifdef MHG_PS2
+    *(s16 *)(lpSKey + 0x48) = 0;
+    SKS8(0x35) = 0;
+    sk_set_yn_kigou_f();
+    switch (c[3]) {
+    case 4:
+        sk_disp_palette_set();
+        sk_palette_cursor_set();
+        kbd_free_set();
+        sk_set_etc_data();
+        SK_SE(0x16);
+        break;
+    case 3:
+        sk_disp_palette_set();
+        sk_palette_cursor_set();
+        if (SKS8(0x36) != 0) {
+            sk_yn_kigou_func();
+            sk_key_repeat(0, 0);
+        } else {
+            SK_SE(0x16);
+        }
+        sk_set_etc_data();
+        break;
+    case 5:
+        hk_key_f4();
+        break;
+    case 0:
+        sk_disp_palette_set();
+        sk_palette_cursor_set();
+        sk_set_etc_data();
+        SK_SE(0x16);
+        break;
+    case 1:
+    case 2:
+        sk_disp_palette_set();
+        sk_palette_cursor_set();
+        sk_set_etc_data();
+        SK_SE(0x16);
+        break;
+    case 6:
+    case 7:
+        sk_zen_han_chg();
+        break;
+    case 8:
+    case 9:
+        sk_daisyo_chg();
+        break;
+    }
+}
+#else
     SKS8(0x35) = 0;
     sk_set_yn_kigou_f();
     switch (c[3]) {
@@ -655,6 +776,7 @@ void kbd_plt1_move(u8 *c, int a, void *b) {
     }
     SK_SE(0x16);
 }
+#endif
 #endif
 
 #if !defined(G_PART) || G_PART == 6
@@ -810,13 +932,31 @@ s8 sk_daisyo_check(u8 a) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 16
 void sk_daisyo_chg(void) {
     int snd = 0x15;
     s8 t = sk_daisyo_check(SKB(0x1E));
     u8 x;
     u8 y;
 
+#ifdef VERSION_MHG
+    /* G: no 0x29 refresh; the sound is set in each branch */
+    if (t >= 0) {
+        x = SKB(0x24);
+        y = SKB(0x25);
+        SKB(0x1E) = t;
+        sk_disp_palette_set();
+        sk_palette_cursor_set();
+        sk_set_etc_data();
+        sk_set_yn_kigou_f();
+        SK_SE(0x16);
+        SKB(0x24) = x;
+        SKB(0x25) = y;
+        sk_get_key_code();
+    } else {
+        SK_SE(0x15);
+    }
+#else
     if (t >= 0) {
         x = SKB(0x24);
         y = SKB(0x25);
@@ -832,13 +972,24 @@ void sk_daisyo_chg(void) {
         sk_get_key_code();
     }
     SK_SE(snd);
+#endif
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 14
 void sk_palette_cursor_set(void) {
     u8 f = SKB(0x1F);
 
+#ifdef VERSION_MHG
+    /* G (main 0x20BE30): the table only for 4; 5 sets the cursor to (5, 0) */
+    if (f == 4) {
+        SKB(0x24) = palette_set_tbl[(u8)f * 2];
+        SKB(0x25) = palette_set_tbl[SKB(0x1F) * 2 + 1];
+    } else if (f == 5) {
+        SKB(0x24) = 5;
+        SKB(0x25) = 0;
+    }
+#else
     if (f != 4) {
         if (f == 5) {
             goto set;
@@ -848,11 +999,12 @@ set:
         SKB(0x24) = palette_set_tbl[(u8)f * 2];
         SKB(0x25) = palette_set_tbl[SKB(0x1F) * 2 + 1];
     }
+#endif
 }
 #endif
 
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 15
 static void sk_board_ptr_replace(void) {
     u8 m = SKB(0x1D);
     u8 e;
@@ -896,7 +1048,19 @@ static void sk_board_ptr_replace(void) {
         break;
     }
     if (SKB(0x1F) == 4 && (SKB(0x35) & 0xF)) {
+#ifdef VERSION_MHG
+        /* G (main 0x20BEA0): the board by the flags at +0x20 */
+        u32 f = SKS32(0x20);
+        if (!(f & 1)) {
+            *(u8 **)lpSKey = board_tbl[0];
+        } else if (!(f & 0x8000)) {
+            *(u8 **)lpSKey = board_tbl[15];
+        } else {
+            *(u8 **)lpSKey = board_tbl[7];
+        }
+#else
         *(u8 **)lpSKey = board_tbl[0];
+#endif
     }
 }
 #endif
@@ -939,7 +1103,7 @@ int yn_mask_char_check(u8 *p) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 18
 static int key_mask_check(KM *k) {
     int r = 0;
     u8 m;
@@ -957,6 +1121,35 @@ static int key_mask_check(KM *k) {
             r = 1;
         }
     } else {
+#ifdef MHG_PS2
+        if (k->b0 != 0xD1 && k->b0 != 0x7D) {
+        m = SKB(0x1D);
+        switch (m) {
+        case 15:
+            if (mh_char_make_check((u8 *)k) != 0) {
+                r = 1;
+            }
+            break;
+        case 1:
+        case 5:
+        case 2:
+            if (func_0020C3B0(k) != 0) {
+                r = 1;
+            }
+            break;
+        case 7:
+            if (func_0020C520(k) != 0) {
+                r = 1;
+            }
+            break;
+        case 6:
+            if (func_0020C400(k) == 0 && func_0020C450(k) == 0) {
+                r = 1;
+            }
+            break;
+        }
+        }
+#else
         m = SKB(0x1D);
         switch (m) {
         case 15:
@@ -972,6 +1165,7 @@ static int key_mask_check(KM *k) {
             }
             break;
         }
+#endif
     }
     return r;
 }

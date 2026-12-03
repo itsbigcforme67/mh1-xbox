@@ -1,4 +1,5 @@
 /* em17_r02 - monster 17 AI 0x005DA580-0x005DAAC8: em_act_search2_005DA580, act_dist_select_005DA5C0, em17_to_normal, em17_to_fly, em17_frame_reset, em_act00_005DA9F0. Whole file in em17_nm.c. */
+#include "g_alias.h"
 #include "em.h"
 #include "game.h"
 #include "fl.h"
@@ -339,6 +340,7 @@ extern u8 *em17_act_add[3];
 
 
 
+#if !defined(G_PART)
 static u16 *em_act_search2_005DA580(EMW *em, u16 *tbl) {
     EM17W *w = (EM17W *)em->ex;
     u16 *p;
@@ -353,8 +355,22 @@ static u16 *em_act_search2_005DA580(EMW *em, u16 *tbl) {
     }
     return p;
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void act_dist_select_005DA5C0(EMW *em) {
+#ifdef MHG_PS2      /* G: only the ground case is left */
+    switch (em->x734) {
+    case 3:
+        em->x839 = 1;
+        if (em->x388 == 0) {
+            em17_act_set(em, 0, 1, 0);
+        } else {
+            em17_act_set(em, 2, 2, 0);
+        }
+        break;
+    }
+#else
     EM17W *w = (EM17W *)em->ex;
     u16 *p;
     int k;
@@ -398,9 +414,15 @@ void act_dist_select_005DA5C0(EMW *em) {
         }
         break;
     }
+#endif
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 void em17_to_normal(EMW *em, s16 a, s16 b) {
+#ifdef MHG_PS2      /* G: always the distance-based choice */
+    act_dist_select_005DA5C0(em);
+#else
     if (em->x734 != 0) {
         act_dist_select_005DA5C0(em);
         return;
@@ -431,13 +453,18 @@ void em17_to_normal(EMW *em, s16 a, s16 b) {
     em->x388 = 0;
     em->x3F4 = 0;
     em17_act_set(em, 0, 1, 0);
+#endif
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em17_to_fly(EMW *em, int flag) {
+#ifndef MHG_PS2     /* G: no ground check */
     if (em->x734 != 3) {
         act_dist_select_005DA5C0(em);
         return;
     }
+#endif
     em->x839 = 1;
     em->act_spd = 1.0f;
     switch (flag & 0xFF) {
@@ -446,7 +473,9 @@ void em17_to_fly(EMW *em, int flag) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em17_frame_reset(EMW *em, int i) {
     if (EM_LYR(em, i) == 0) {
         switch (i) {
@@ -462,7 +491,9 @@ void em17_frame_reset(EMW *em, int i) {
         }
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_act00_005DA9F0(EMW *em, EM17W *w) {
     s32 temp_v1_2;
     u8 temp_v1;
@@ -491,3 +522,4 @@ void em_act00_005DA9F0(EMW *em, EM17W *w) {
         break;
     }
 }
+#endif

@@ -1,4 +1,5 @@
 /* em15_r12 - em15 0x005CBA30-0x005CEFC8: sound_call_sub_005CBA30, sound_call_005CBAA0, sound_call_parts_005CBB00, quake_call_005CBBA0, move_default_005CBBF0, ef_move_sub_005CBC40 (all file-static, aliased in config/game_aliases.txt). Whole file in em15_nm.c. */
+#include "g_alias.h"
 #include "em.h"
 #include "game.h"
 #include "fl.h"
@@ -206,6 +207,7 @@ void em_move06_005CAE00(EMW *em, EM15W *w);
         em->uvty[i] = 0xFF; \
     } while (0)
 
+#if !defined(G_PART) || G_PART == 1
 static void em15_uvmove(EMW *em) {
     int i;
 
@@ -248,6 +250,7 @@ static void em15_uvmove(EMW *em) {
         }
     }
 }
+#endif
 
 static void sound_call_sub_005CBA30(EMW *em, int se, int joint);
 static void sound_call_005CBAA0(EMW *em, int frame, int se, int joint);
@@ -400,34 +403,53 @@ void em_cmd_ck(EMW *);
 
 
 
+#if !defined(G_PART) || G_PART == 4
 static void sound_call_sub_005CBA30(EMW *em, int se, int joint) {
     f32 pos[3];
 
+#ifdef MHG_PS2
+    if (em->type == 1 && (u32)se >= 66 && (u32)se < 98) {     /* G: variant 1 plays its own sounds */
+        se += 30;
+    }
+#endif
     flmatGetTrans(pos, em->mdl->bone + joint * 0x190);
     Em_se_req2(em, se, 0, pos, 3, 0);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void sound_call_005CBAA0(EMW *em, int frame, int se, int joint) {
     if (em_frame_check(em, 0, (f32)frame) != 0) {
         sound_call_sub_005CBA30(em, se, joint);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 static void sound_call_parts_005CBB00(EMW *em, int frame, int se, int joint, u8 layer) {
     f32 pos[3];
 
     if (em_frame_check(em, layer, (f32)frame) != 0) {
+#ifdef MHG_PS2
+        if (em->type == 1 && (u32)se >= 66 && (u32)se < 98) {     /* G: variant 1 plays its own sounds */
+            se += 30;
+        }
+#endif
         flmatGetTrans(pos, em->mdl->bone + joint * 0x190);
         Em_se_req2(em, se, 0, pos, 3, 0);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void quake_call_005CBBA0(EMW *em, int frame, int arg) {
     if (em_frame_check(em, 0, (f32)frame) != 0) {
         Em_set_quake_sub(em, arg);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void move_default_005CBBF0(EMW *em) {
     M2C_FIELD(em, s32 *, 0x5C0) = 0;
     M2C_FIELD(em, s32 *, 0x5C4) = 0;
@@ -446,7 +468,9 @@ static void move_default_005CBBF0(EMW *em) {
     M2C_FIELD(em, u16 *, 0x5F6) = 0xFFFF;
     M2C_FIELD(em, u8 *, 0x5FB) = 0xFF;
 }
+#endif
 
+#if !defined(G_PART)
 static void ef_move_sub_005CBC40(EMW *em, EM15W *w) {
     f32 v[3];
     f32 v2[3];
@@ -1256,7 +1280,9 @@ block_259:
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em15_effect_move(EMW *em) {
     EM15W *w = (EM15W *)em->ex;
 
@@ -1270,3 +1296,4 @@ void em15_effect_move(EMW *em) {
     }
     em15_uvmove(em);
 }
+#endif

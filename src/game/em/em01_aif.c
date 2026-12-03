@@ -1,5 +1,6 @@
 /* em01 AI, run 6: em_atk12_0056E6F0 .. em01_main_sub (game.bin 0x0056E6F0-0x00574AC8). Matching functions of em01_ai_nm.c (that file holds the
  * whole AI including the near-matches). See em01_ai_nm.c for the description. */
+#include "g_alias.h"
 #include "version.h"
 #include "em.h"
 #include "game.h"
@@ -8,6 +9,9 @@
 #include "plf.h"
 #ifndef __MWERKS__
 unsigned short em_act_search(void *);   /* (declared before its first use) */
+#endif
+#ifdef MHG_PS2
+#include "em_revive_g.h"
 #endif
 
 /* Raw access to EMW fields that em.h does not name yet. */
@@ -58,7 +62,11 @@ typedef struct EM01W {
 #else
 typedef struct QUEST_W {
     u8 _pad00[8];
+#ifdef MHG_PS2
+    u16 x08;            /* 0x08 quest number (u16 in G) */
+#else
     qno_t x08;            /* 0x08 quest number (0: free play) */
+#endif
 } QUEST_W;
 
 #endif
@@ -86,6 +94,12 @@ void em_char_set(EMW *, int, int, int);
 void em_char_set2();
 void em_act_set(EMW *, int, u16);
 void em01_act_set(EMW *em, int kind, u16 no, u16 arg);
+#ifdef MHG_PS2 /* G: new attacks of em_move03 */
+void game_func_0059A330(EMW *em, EM01W *w);
+void game_func_0059A420(EMW *em, EM01W *w);
+void game_func_0059A640(EMW *em, EM01W *w);
+void game_func_0059A860(EMW *em, EM01W *w);
+#endif
 int em_frame_check(EMW *, f32, int);
 int em_frame_check2(EMW *, int, f32);
 u16 Em_Calc_angY(f32 *, f32 *);
@@ -272,6 +286,11 @@ void em01_reset_char_set();
         ty[i] = 0xFF; \
     } while (0)
 
+#ifdef MHG_PS2
+void game_func_0059DD80(EMW *em, EM01W *w);
+#endif
+
+#if !defined(G_PART) || G_PART == 1
 void em_atk12_0056E6F0(EMW *em, EM01W *w) {
     f32 v[3];
     int r;
@@ -313,7 +332,9 @@ void em_atk12_0056E6F0(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_atk13_0056E860(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -330,8 +351,10 @@ void em_atk13_0056E860(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
 /* A file static in the original. */
+#if !defined(G_PART) || G_PART == 1
 void em_atk14(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -348,7 +371,9 @@ void em_atk14(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_atk15_0056E970(EMW *em, EM01W *w) {
     f32 v[4];
 
@@ -388,7 +413,9 @@ void em_atk15_0056E970(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_atk16_0056EAD0(EMW *em, EM01W *w) {
     int done = 0;
 
@@ -428,7 +455,68 @@ void em_atk16_0056EAD0(EMW *em, EM01W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 19
+#ifdef MHG_PS2
+void em_atk17_0056EC80(EMW *em, EM01W *w) {
+    switch (em->x05) {
+    case 0:
+        em->x05++;
+        em->x388 = 2;
+        em->x3F4 = 0;
+        em_char_set(em, 0x31, 0, 0);
+        em01_fly_adjy2_init(em, 0xD);
+        break;
+    case 1:
+        sound_call_00574D40(em, 0x78, 0x20, 0x23);
+        em01_fly_adjy2(em);
+        senkai_player(em);
+        if (em_frame_check(em, 60.0f, 0)) {
+            em->x05++;
+            em->x05++;
+            em_char_set(em, 0x2E, 0, 0);
+            em01_fly_adjy2_init(em, 0x10);
+        }
+        break;
+    case 2:
+    case 3:
+        em01_fly_adjy2(em);
+        senkai_player(em);
+        if (em_frame_check(em, 6.0f, 0)) {
+            Eft17_set(em, 0x24, 1, 0);
+            Eft17_set(em, 0x24, 2, 0);
+            Shell08_set_ang(em, 0x22, 0, 2, 0x1E94, 0);
+        }
+        if (em->x194 == 0) {
+            em->x05++;
+            em_char_set(em, 0x2E, 4, 0);
+        }
+        break;
+    case 4:
+        em01_fly_adjy2(em);
+        senkai_player(em);
+        if (em_frame_check(em, 6.0f, 1)) {
+            Eft17_set(em, 0x24, 1, 0);
+            Eft17_set(em, 0x24, 2, 0);
+            Shell08_set_ang(em, 0x22, 0, 2, 0x1E94, 0);
+        }
+        if (em_frame_check(em, 40.0f, 0)) {
+            em->x05++;
+            em_char_set(em, 0xF, 2, 0x22);
+        }
+        break;
+    case 5:
+        em01_fly_adjy(em, 1);
+        if (EMF(em, s32, 0x1E4) == 0) {
+            em->x05++;
+            em01_to_fly(em, 0);
+        }
+        break;
+    }
+    FLY_FLOOR(em);
+}
+#else
 void em_atk17_0056EC80(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -492,7 +580,10 @@ void em_atk17_0056EC80(EMW *em, EM01W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_atk18_0056EF60(EMW *em, EM01W *w) {
     f32 v[4];
 
@@ -526,8 +617,10 @@ void em_atk18_0056EF60(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
 /* A file static in the original. */
+#if !defined(G_PART) || G_PART == 2
 void em_atk19(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -544,8 +637,56 @@ void em_atk19(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
 /* A file static in the original. */
+#if !defined(G_PART) || G_PART == 17
+#ifdef MHG_PS2
+void em_atk20(EMW *em, EM01W *w) {
+    int done = 0;
+
+    switch (em->x05) {
+    case 0:
+        em->x05++;
+        em->x388 = 0;
+        em->x3F4 = 0;
+        em_char_set(em, 0x5C, 0, 0);
+        em01_fly_adjy2_init(em, 0xA);
+        break;
+    case 1:
+        if (em_frame_check2(em, 0, 94.0f)) {
+            em->x388 = 2;
+            done = (u8)em01_fly_adjy2(em);
+        }
+        if (done != 0 && em->pos[1] <= 372.0f + em->x5AC) {
+            em->x05++;
+            em_char_set(em, 0x5D, 0, 0);
+            em01_fly_adjy2_init(em, 0xB);
+        }
+        break;
+    case 2:
+        em01_fly_adjy2(em);
+        if (em->pos[1] <= em->x5AC) {
+            em->x05++;
+            em_char_set(em, 0x5E, 0, 0);
+            em->x388 = 0;
+            em->pos[1] = em->x5AC;
+            ground_land_eff_set_0057A7E0(em);
+            Em_set_quake_sub(em, 2);
+        }
+        break;
+    case 3:
+        if (em->x194 == 0) {
+            em->x05++;
+            em01_to_normal(em, 0, 0);
+        }
+        break;
+    }
+    if (em->pos[1] < em->x5AC) {
+        em->pos[1] = em->x5AC;
+    }
+}
+#else
 void em_atk20(EMW *em, EM01W *w) {
     int done = 0;
 
@@ -586,8 +727,11 @@ void em_atk20(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
+#endif
 
 /* Variant of atk 8 that lands (ground contact after the pursuit). */
+#if !defined(G_PART) || G_PART == 3
 void em_atk21_0056F340(EMW *em, EM01W *w) {
     STAGE_DATA *sd;
     s8 r;
@@ -804,8 +948,70 @@ void em_atk21_0056F340(EMW *em, EM01W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
 /* A file static in the original. */
+#if !defined(G_PART) || G_PART == 20
+#ifdef MHG_PS2
+void em_atk22(EMW *em, EM01W *w) {
+    switch (em->x05) {
+    case 0:
+        em->x05++;
+        em->x388 = 2;
+        em->x3F4 = 0;
+        em_char_set(em, 0x31, 0, 0);
+        em01_fly_adjy2_init(em, 0xD);
+        break;
+    case 1:
+        sound_call_00574D40(em, 0x78, 0x20, 0x23);
+        em01_fly_adjy2(em);
+        senkai_player(em);
+        if (em_frame_check(em, 60.0f, 0)) {
+            em->x05++;
+            em->x05++;
+            em_char_set(em, 0x2E, 0, 0);
+            em01_fly_adjy2_init(em, 0x10);
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+        em01_fly_adjy2(em);
+        senkai_player(em);
+        if (em_frame_check(em, 6.0f, 1)) {
+            Eft17_set(em, 0x24, 1, 0);
+            Eft17_set(em, 0x24, 2, 0);
+            Shell08_set_ang(em, 0x22, 0, 2, 0x1E94, 0);
+        }
+        if (em->x194 == 0) {
+            em->x05++;
+            em_char_set(em, 0x2E, 4, 0);
+        }
+        break;
+    case 5:
+        em01_fly_adjy2(em);
+        senkai_player(em);
+        if (em_frame_check(em, 6.0f, 1)) {
+            Eft17_set(em, 0x24, 1, 0);
+            Eft17_set(em, 0x24, 2, 0);
+            Shell08_set_ang(em, 0x22, 0, 2, 0x1E94, 0);
+        }
+        if (em_frame_check(em, 40.0f, 0)) {
+            em->x05++;
+            em_char_set(em, 0xF, 2, 0x22);
+        }
+        break;
+    case 6:
+        em01_fly_adjy(em, 1);
+        if (EMF(em, s32, 0x1E4) == 0) {
+            em->x05++;
+            em01_to_fly(em, 0);
+        }
+        break;
+    }
+    FLY_FLOOR(em);
+}
+#else
 void em_atk22(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -870,8 +1076,11 @@ void em_atk22(EMW *em, EM01W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
+#endif
 
 /* A file static in the original. */
+#if !defined(G_PART) || G_PART == 4
 void em_atk23(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -912,8 +1121,10 @@ void em_atk23(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
 /* A file static in the original. */
+#if !defined(G_PART) || G_PART == 4
 void em_atk24(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -950,8 +1161,10 @@ void em_atk24(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
 /* A file static in the original. */
+#if !defined(G_PART) || G_PART == 4
 void em_atk25(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -988,13 +1201,21 @@ void em_atk25(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 DMG_SIMPLE(em_dmg00_00570530, 0x3C)
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 DMG_SIMPLE(em_dmg01_005705C0, 0x42)
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 DMG_SIMPLE(em_dmg02_00570650, 0x3F)
+#endif
 
+#if !defined(G_PART) || G_PART == 12
 void em_dmg03_005706E0(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -1003,11 +1224,19 @@ void em_dmg03_005706E0(EMW *em, EM01W *w) {
         em->x3F4 = 0;
         em_cmd_reset(em);
         em_char_set(em, 0x40, 0, 0);
+#ifdef MHG_PS2
+        if (em->kind == 1 || em->kind == 0x2A || em->kind == 0x25) {     /* G: two G kinds too */
+            Quest_enemy_hagi_set(em, 2);
+        } else {
+            Quest_enemy_hagi_set(em, 8);
+        }
+#else
         if (em->kind == 1) {
             Quest_enemy_hagi_set(em, 2);
         } else {
             Quest_enemy_hagi_set(em, 8);
         }
+#endif
         break;
     case 1:
         if (em->x194 == 0) {
@@ -1017,7 +1246,9 @@ void em_dmg03_005706E0(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 13
 void em_dmg04_005707A0(EMW *em, EM01W *w) {
     em->x40C = 5;
     switch (em->x05) {
@@ -1032,7 +1263,11 @@ void em_dmg04_005707A0(EMW *em, EM01W *w) {
         Em_Sleep_Flag_Ck(em);
         break;
     case 1:
+#ifdef MHG_PS2
+        if (em_frame_check(em, 6.0f, 0) && (s8)em->ex[0xA3] != 0) {     /* G: for every kind */
+#else
         if (em_frame_check(em, 6.0f, 0) && (s8)em->ex[0xA3] != 0 && em->kind != 0x14) {
+#endif
             em->ex[0xA3] = 0;
         }
         if (em_frame_check2(em, 0, 52.0f) && em_frame_check2(em, 0, 122.0f) == 0) {
@@ -1051,7 +1286,9 @@ void em_dmg04_005707A0(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg05_00570970(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -1085,15 +1322,21 @@ void em_dmg05_00570970(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg06_00570A90(EMW *em, EM01W *w) {
     em01_to_fly(em, 1);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg07_00570AA0(EMW *em, EM01W *w) {
     em01_to_fly(em, 1);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg08_00570AB0(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -1137,7 +1380,9 @@ void em_dmg08_00570AB0(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg09_00570C30(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -1182,9 +1427,13 @@ void em_dmg09_00570C30(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 DMG_SIMPLE(em_dmg10_00570DC0, 0x3D)
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg11_00570E50(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -1208,7 +1457,9 @@ void em_dmg11_00570E50(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg12_00570F20(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -1242,7 +1493,9 @@ void em_dmg12_00570F20(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg13_00571050(EMW *em, EM01W *w) {
     em->x9EA = 5;
     switch (em->x05) {
@@ -1273,7 +1526,9 @@ void em_dmg13_00571050(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg14_00571180(EMW *em, EM01W *w) {
     em->x9EA = 5;
     switch (em->x05) {
@@ -1305,7 +1560,9 @@ void em_dmg14_00571180(EMW *em, EM01W *w) {
     }
     em_mahi_eff_set(em, 2);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg15_00571290(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -1321,7 +1578,9 @@ void em_dmg15_00571290(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg16_00571310(EMW *em, EM01W *w) {
     switch (em->x05) {
     case 0:
@@ -1355,7 +1614,9 @@ void em_dmg16_00571310(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg17_00571430(EMW *em, EM01W *w) {
     em->x9EA = 5;
     switch (em->x05) {
@@ -1386,7 +1647,9 @@ void em_dmg17_00571430(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg18_00571550(EMW *em, EM01W *w) {
     em->x9EA = 5;
     switch (em->x05) {
@@ -1417,7 +1680,9 @@ void em_dmg18_00571550(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_dmg19_00571650(EMW *em, EM01W *w) {
     em->x9EA = 5;
     switch (em->x05) {
@@ -1448,8 +1713,10 @@ void em_dmg19_00571650(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
 
 /* Demo (event) flight: the monster picks up / follows the em at x944 (the partner), lands near it and roars. */
+#if !defined(G_PART) || G_PART == 6
 void em_demo00_00571750(EMW *em, EM01W *w) {
     EMW *t;
     STAGE_DATA *sd;
@@ -1682,8 +1949,10 @@ void em_demo00_00571750(EMW *em, EM01W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
 /* Demo: the monster arrives over the village/stage, lands and roars. */
+#if !defined(G_PART) || G_PART == 6
 void em_demo01_005720E0(EMW *em, EM01W *w) {
     f32 d;
 
@@ -1821,8 +2090,10 @@ void em_demo01_005720E0(EMW *em, EM01W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
 /* Demo: like demo00 but the partner is the em of kind 0xC found in em_work. */
+#if !defined(G_PART) || G_PART == 6
 void em_demo02_00572660(EMW *em, EM01W *w) {
     EMW *t;
     f32 v[3];
@@ -2045,7 +2316,9 @@ found:
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_demo04_00572FA0(EMW *em, EM01W *w) {
     f32 v[3];
 
@@ -2077,7 +2350,50 @@ void em_demo04_00572FA0(EMW *em, EM01W *w) {
         sound_call_sub_00574CD0(em, 0x57, 0x23);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 14
+#ifdef MHG_PS2
+void em_die00_005730C0(EMW *em, EM01W *w) {
+    em->x40E = 5;
+    Em_Mode_Chg(em, 0, 0);
+    switch (em->x05) {
+    case 0:
+        em->x05++;
+        em_char_set(em, 0x44, 0, 0);
+        em->x3F4 = 0;
+        em->x388 = 3;
+        Quest_enemy_die(em);
+        break;
+    case 1:
+        if (em_frame_check(em, 212.0f, 0)) {
+            Em_set_quake_sub(em, 2);
+        }
+        if (em->x194 == 0) {
+            em->work08 = EMG_CARVE_TIME;
+            em->x05++;
+            Em_hagi_point_set(em, 0);
+            em->ex[0x90] = 0;
+        }
+        break;
+    case 2:
+        Em_hagi_point_cnt_ck(em);
+        EMG_DIE_REVIVE_WAIT(em, 0);
+        break;
+    case 3:
+        EMG_DIE_REVIVE_FADE(em, em01_act_set);
+        break;
+    case 0x63:
+        if (em->x194 == 0) {
+            em->x388 = 0;
+            em01_to_normal(em, 0, 0);
+            em->mode_old = em->mode;
+            em->x15_old = em->x15;
+        }
+        break;
+    }
+}
+#else
 void em_die00_005730C0(EMW *em, EM01W *w) {
     em->x40E = 5;
     Em_Mode_Chg(em, 0, 0);
@@ -2126,7 +2442,50 @@ void em_die00_005730C0(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
+#endif
 
+#if !defined(G_PART) || G_PART == 15
+#ifdef MHG_PS2
+void em_die01_00573290(EMW *em, EM01W *w) {
+    em->x40E = 5;
+    Em_Mode_Chg(em, 0, 0);
+    switch (em->x05) {
+    case 0:
+        em->x05++;
+        em_char_set(em, 0x61, 0, 0);
+        em->x3F4 = 0;
+        em->x388 = 3;
+        Quest_enemy_die(em);
+        em->x9EA = 5;
+        break;
+    case 1:
+        em->x9EA = 5;
+        if (em->x194 == 0) {
+            em->x05++;
+            Em_hagi_point_set(em, 0);
+            em->ex[0x90] = 0;
+            em->work08 = EMG_CARVE_TIME;
+        }
+        break;
+    case 2:
+        Em_hagi_point_cnt_ck(em);
+        EMG_DIE_REVIVE_WAIT(em, 1);
+        break;
+    case 3:
+        EMG_DIE_REVIVE_FADE(em, em01_act_set);
+        break;
+    case 0x63:
+        if (em->x194 == 0) {
+            em->x388 = 0;
+            em01_to_normal(em, 0, 0);
+            em->mode_old = em->mode;
+            em->x15_old = em->x15;
+        }
+        break;
+    }
+}
+#else
 void em_die01_00573290(EMW *em, EM01W *w) {
     em->x40E = 5;
     Em_Mode_Chg(em, 0, 0);
@@ -2181,7 +2540,77 @@ void em_die01_00573290(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
+#endif
 
+#if !defined(G_PART) || G_PART == 16
+#ifdef MHG_PS2
+void em_die02_00573480(EMW *em, EM01W *w) {
+    em->x40E = 5;
+    Em_Mode_Chg(em, 0, 0);
+    switch (em->x05) {
+    case 0:
+        em->x05++;
+        em->x388 = 2;
+        em->x3F4 = 0;
+        em_char_set(em, 0x4D, 0, 0);
+        if (!(em->adj_y <= -50.0f)) {
+            em->adj_y = -50.0f;
+        }
+        em->x3C0[1] = -10.0f;
+        w->spd[0] = 0;
+        w->spd[2] = 0;
+        break;
+    case 1:
+        w->spd[1] = em->ang[1];
+        speed_add_g(em, w->spd);
+        if (em->pos[1] <= em->x5AC) {
+            em->x05++;
+            em->pos[1] = em->x5AC;
+            em->x388 = 0;
+            em_char_set(em, 0x4E, 0, 0);
+            em_rate_clear(em);
+        }
+        break;
+    case 2:
+        if (em_frame_check(em, 60.0f, 0)) {
+            em->x05++;
+            em->work08 = 0;
+            em_char_set(em, 0x52, 0, 0);
+            em->x388 = 3;
+            Quest_enemy_die(em);
+        }
+        break;
+    case 3:
+        if (em->x194 == 0) {
+            em->work08 = EMG_CARVE_TIME;
+            em->x05++;
+            Em_hagi_point_set(em, 0);
+            em->ex[0x90] = 0;
+        }
+        break;
+    case 4:
+        Em_hagi_point_cnt_ck(em);
+        if (Quest_enemy_revival_ck(em) != 0 && --em->work08 <= 0) {
+            em->x05 += 1;
+            Em_hagi_point_clr(em);
+            em->work08 = 150;
+        }
+        break;
+    case 5:
+        EMG_DIE_REVIVE_FADE(em, em01_act_set);
+        break;
+    case 0x63:
+        if (em->x194 == 0) {
+            em->x388 = 0;
+            em01_to_normal(em, 0, 0);
+            em->mode_old = em->mode;
+            em->x15_old = em->x15;
+        }
+        break;
+    }
+}
+#else
 void em_die02_00573480(EMW *em, EM01W *w) {
     em->x40E = 5;
     Em_Mode_Chg(em, 0, 0);
@@ -2252,7 +2681,10 @@ void em_die02_00573480(EMW *em, EM01W *w) {
         break;
     }
 }
+#endif
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 void em_move00_00573730(EMW *em, EM01W *w) {
     switch (em->x15) {
     case 0: em_act00_00567280(em, w); break;
@@ -2290,7 +2722,9 @@ void em_move00_00573730(EMW *em, EM01W *w) {
     case 40: em_act40_00568830(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 void em_move01_00573980(EMW *em, EM01W *w) {
     switch (em->x15) {
     case 0: em_mv00_00569480(em, w); break;
@@ -2304,7 +2738,9 @@ void em_move01_00573980(EMW *em, EM01W *w) {
     case 8: em_mv04_005698F0(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 void em_move02_00573A50(EMW *em, EM01W *w) {
     switch (em->x15) {
     case 0: em_fly00_0056A000(em, w); break;
@@ -2334,7 +2770,9 @@ void em_move02_00573A50(EMW *em, EM01W *w) {
     case 24: em_fly24_0056C980(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 18
 void em_move03_00573C20(EMW *em, EM01W *w) {
     switch (em->x15) {
     case 0: em_atk00_0056CAA0(em, w); break;
@@ -2362,9 +2800,17 @@ void em_move03_00573C20(EMW *em, EM01W *w) {
     case 23: em_atk23(em, w); break;
     case 24: em_atk24(em, w); break;
     case 25: em_atk25(em, w); break;
+#ifdef MHG_PS2 /* G's new attacks 26-29 */
+    case 26: game_func_0059A330(em, w); break;
+    case 27: game_func_0059A420(em, w); break;
+    case 28: game_func_0059A640(em, w); break;
+    case 29: game_func_0059A860(em, w); break;
+#endif
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 8
 void em_move04_00573DF0(EMW *em, EM01W *w) {
     switch (em->x15) {
     case 0: em_dmg00_00570530(em, w); break;
@@ -2389,7 +2835,9 @@ void em_move04_00573DF0(EMW *em, EM01W *w) {
     case 19: em_dmg19_00571650(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 11
 void em_move05_00573F70(EMW *em, EM01W *w) {
     switch (em->x15) {
     case 0:
@@ -2401,9 +2849,16 @@ void em_move05_00573F70(EMW *em, EM01W *w) {
     case 2:
         em_die02_00573480(em, w);
         break;
+#ifdef MHG_PS2
+    case 3:
+        game_func_0059DD80(em, w);
+        break;
+#endif
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 9
 void em_move06_00573FE0(EMW *em, EM01W *w) {
     switch (em->x15) {
     case 0: em_demo00_00571750(em, w); break;
@@ -2414,7 +2869,275 @@ void em_move06_00573FE0(EMW *em, EM01W *w) {
     case 5: em_demo02_00572660(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 21
+#ifdef MHG_PS2
+/* G: the rathalos subspecies (0x2A, 0x25) count as rathalos */
+#define EM01_RATH(em) ((em)->kind == 1 || (em)->kind == 0x2A || (em)->kind == 0x25)
+void game_func_00547C20(EMW *em);
+void em01_main(EMW *em) {
+    EM01W *w = (EM01W *)em->ex;
+    u8 dmg[4];
+    f32 rate;
+    int r;
+    int d;
+
+    em_mode_timer_sub(em);
+    em_no_floor_ck(em);
+    if (EM01_RATH(em)) {
+        rate = 0.1f;
+    } else {
+        rate = 0.3f;
+    }
+    if (em->x8C2 != 1 && em->x8B6 == 0) {
+        if (game_w.x2E != 8 && game_w.x2E != 9 && game_w.x2E != 10) {
+            switch (quest_w.x08) {
+            case 0x2C:
+            case 0x2D:
+            case 0x407:
+            case 0x408:
+            case 0x409:
+            case 0x7EF:
+            case 0x7F0:
+            case 0x7F1:
+                if (EM01_RATH(em)) {
+                    em_hinshi_ck(em, rate);
+                    em_egg_ck(em);
+                    em_thirst_ck(em);
+                    game_func_00547C20(em);
+                    em_sleep_ck(em);
+                } else {
+                    em_egg_ck(em);
+                    em_thirst_ck(em);
+                    em_hungry_ck(em);
+                }
+                break;
+            case 0x40A:
+            case 0x7EE:
+            case 0x802:
+            case 0xEA7A:
+                if (EM01_RATH(em)) {
+                    em_hinshi_ck(em, rate);
+                    em_sleep_ck(em);
+                } else {
+                    em_thirst_ck(em);
+                }
+                game_func_00547C20(em);
+                break;
+            case 0x40D:
+            case 0x800:
+            case 0x801:
+            case 0x273F:
+                if (!EM01_RATH(em)) {
+                    em_thirst_ck(em);
+                }
+                game_func_00547C20(em);
+                break;
+            default:
+                em_hinshi_ck(em, rate);
+                em_egg_ck(em);
+                em_thirst_ck(em);
+                em_hungry_ck(em);
+                em_sleep_ck(em);
+                break;
+            }
+        }
+    }
+    if (w->x06 != 0) {
+        w->x06--;
+    }
+    r = (u8)Em_Dmg_Sys(em, dmg);
+    switch (r) {
+    case 0:
+    case 9:
+    case 14:
+        break;
+    case 1:
+    case 2:
+        if (em->x388 == 2) {
+            em01_act_set(em, 5, 2, 2);
+        } else if (em->x9EA != 0) {
+            em01_act_set(em, 5, 1, 2);
+        } else {
+            em01_act_set(em, 5, 0, 2);
+        }
+        break;
+    case 3:
+    case 4:
+        if (em->x9EA == 0) {
+            if (dmg[0] == 0) {
+                em->x95A = 0x10;
+            } else if (em->x8B6 == 0) {
+                em->x95A = 0xA;
+            } else {
+                em->x95A = 6;
+            }
+            em_ana_loop_cnt_set(em);
+            em01_act_set(em, 4, 0xC, 2);
+        }
+        break;
+    case 5:
+        if (em->mode != 4 || em->x15 != 8) {
+            em01_act_set(em, 4, 8, 2);
+        }
+        break;
+    case 6:
+        if (em->x9EA != 0) {
+            em_mahi_dmg_timer_set(em);
+            em01_act_set(em, 4, 0xE, 2);
+        } else if (!(em->mode == 4 && em->x15 == 0xB) && !(em->mode == 4 && em->x15 == 8)) {
+            em_mahi_dmg_timer_set(em);
+            em01_act_set(em, 4, 0xB, 2);
+        }
+        break;
+    case 7:
+        if (em->x9EA != 0) {
+            em_sleep2_dmg_timer_set(em);
+            if (EM01_RATH(em)) {
+                rate = 0.1f;
+            } else {
+                rate = 0.3f;
+            }
+            if ((u8)em_hokaku_ck(em, 0.1f + rate) == 1) {
+                em01_act_set(em, 6, 4, 4);
+            } else {
+                em01_act_set(em, 0, 0x1F, 2);
+            }
+        } else if (!(em->mode == 0 && em->x15 == 0x1B) && !(em->mode == 4 && em->x15 == 8)) {
+            em_sleep2_dmg_timer_set(em);
+            em01_act_set(em, 0, 0x1B, 2);
+        }
+        break;
+    case 8:
+        if (em->x9EA != 0) {
+            em_sleep_dmg_timer_set(em);
+            em01_act_set(em, 0, 0x1D, 2);
+        } else if (!(em->mode == 0 && em->x15 == 0x14) && !(em->mode == 4 && em->x15 == 8)) {
+            em_sleep_dmg_timer_set(em);
+            em01_act_set(em, 0, 0x14, 2);
+        }
+        break;
+    case 10:
+        switch (em->x15) {
+        case 18:
+            em01_act_set(em, 0, 0x17, 2);
+            em->x839 = 0;
+            em_ikari_add(em, em->x8B0);
+            break;
+        case 20:
+            em01_act_set(em, 0, 0x18, 2);
+            em->x839 = 0;
+            break;
+        case 27:
+            em01_act_set(em, 0, 0x1C, 2);
+            em->x839 = 0;
+            break;
+        case 29:
+            em01_act_set(em, 4, 0x12, 2);
+            em->x839 = 0;
+            break;
+        case 31:
+            em01_act_set(em, 4, 0x13, 2);
+            em->x839 = 0;
+            break;
+        }
+        break;
+    case 11:
+        if (!(em->mode == 4 && em->x15 == 0xC) && !(em->mode == 4 && em->x15 == 0xD) &&
+            !(em->mode == 4 && em->x15 == 0x11) && !(em->mode == 4 && em->x15 == 0x12) &&
+            !(em->mode == 4 && em->x15 == 0x13) && em->x388 != 2) {
+            em01_act_set(em, 4, 4, 2);
+        }
+        break;
+    case 12:
+        if (em->x388 == 2) {
+            em01_act_set(em, 4, 8, 2);
+        } else {
+            d = em->x38E;
+            switch (d) {
+            case 0:
+            case 7:
+                em01_act_set(em, 4, 0, 2);
+                break;
+            case 6:
+                if (em->hagi[d].cnt >= 2) {
+                    if (EM01_RATH(em)) {
+                        Quest_enemy_hagi_set(em, 1);
+                    } else {
+                        Quest_enemy_hagi_set(em, 4);
+                    }
+                }
+                /* fallthrough */
+            case 5:
+                em01_act_set(em, 4, 2, 2);
+                break;
+            case 1:
+            case 2:
+                em01_act_set(em, 4, 3, 2);
+                break;
+            default:
+                if (em->hagi[d & 0xFF].cnt >= 2) {
+                    if (d != 3) {
+                        em01_act_set(em, 4, 5, 2);
+                    } else {
+                        em01_act_set(em, 4, 0x10, 2);
+                    }
+                } else {
+                    em01_act_set(em, 4, 1, 2);
+                }
+                break;
+            }
+        }
+        break;
+    case 13:
+        if (em->x388 != 2) {
+            em01_act_set(em, 4, 0, 2);
+            em->x839 = 0;
+        }
+        break;
+    }
+    switch (quest_w.x08) {
+    case 0x271A:
+        if (em->stg == 0x25 && Event_flag_ck(0xD) == 0) {
+            if (game_w.info_stop == 1 && em->mode != 6) {
+                em01_act_set(em, 6, 1, 1);
+            }
+            break;
+        }
+        goto cmd;
+    case 0x2730:
+        if (em->stg == 0x21 && Event_flag_ck(0xE) == 0) {
+            if (game_w.info_stop == 1 && em->mode != 6) {
+                em01_act_set(em, 6, 2, 1);
+            }
+            break;
+        }
+        goto cmd;
+    default:
+    cmd:
+        switch (em->x734) {
+        case 3:
+            if (em->x839 != 0) {
+                em_cmd_ck(em);
+                em->x839 = 0;
+            }
+            break;
+        default:
+            break;
+        }
+        break;
+    }
+    em01_main_sub(em, w);
+    if (em->x6FF != 0) {
+        em01_main_sub(em, w);
+        em->x6FF = 0;
+    }
+    if (em->mode == 2 && w->x18 == 1) {
+        em->x8BB = 2;
+    }
+}
+#else
 void em01_main(EMW *em) {
     EM01W *w = (EM01W *)em->ex;
     u8 dmg[4];
@@ -2657,7 +3380,10 @@ void em01_main(EMW *em) {
         em->x8BB = 2;
     }
 }
+#endif
+#endif
 
+#if !defined(G_PART) || G_PART == 10
 void em01_main_sub(EMW *em, EM01W *w) {
     em->mode_old = em->mode;
     em->x15_old = em->x15;
@@ -2675,3 +3401,4 @@ void em01_main_sub(EMW *em, EM01W *w) {
         em_dur_set(em, 0);
     }
 }
+#endif

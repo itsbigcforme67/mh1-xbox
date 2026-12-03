@@ -1,5 +1,6 @@
 /* em01 AI, run 1: em01_local_init .. em01_to_fly (game.bin 0x00566630-0x005670A4). Matching functions of em01_ai_nm.c (that file holds the
  * whole AI including the near-matches). See em01_ai_nm.c for the description. */
+#include "g_alias.h"
 #include "em.h"
 #include "game.h"
 #include "fl.h"
@@ -57,7 +58,11 @@ typedef struct EM01W {
 #else
 typedef struct QUEST_W {
     u8 _pad00[8];
+#ifdef MHG_PS2
+    u16 x08;            /* 0x08 quest number (u16 in G) */
+#else
     qno_t x08;            /* 0x08 quest number (0: free play) */
+#endif
 } QUEST_W;
 
 #endif
@@ -72,7 +77,18 @@ extern void *em01_rail_add[2];
 extern void *em01_rail_half_add[2];
 
 void Eft19_set(EMW *, int, int);
+#ifdef MHG_PS2
+void eft09_set();
+void sub_main_func_004DC5D0(EMW *em, int part);
+void game_func_00549FE0(EMW *em, int no, int a, int b);
+int game_func_005499A0(EMW *em, s16 no);
+void game_func_0054A1D0(EMW *em, s16 *tbl);
+void game_func_0054A230(EMW *em, s16 *tbl);
+extern s16 em01_stay_tm_g[];
+extern s16 em01_runaway_tm_g[];
+#else
 void eft09_set(EMW *, int);
+#endif
 void Eft20_set(f32, EMW *, int, int);
 void shell01_set(EMW *, int);
 s16 em_hp_vital_set2(EMW *, s16, s16);
@@ -271,16 +287,24 @@ void em01_reset_char_set();
         ty[i] = 0xFF; \
     } while (0)
 
+#if !defined(G_PART) || G_PART == 1
 void em01_local_init(EMW *em) {
     Eft19_set(em, 0x22, 0);
     eft01_set((PLW *)em, 0);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 void em01_init(EMW *em) {
     EM01W *w = (EM01W *)em->ex;
     u8 f;
     int k;
 
+#ifdef MHG_PS2      /* G: part resets */
+    sub_main_func_004DC5D0(em, 3);
+    sub_main_func_004DC5D0(em, 4);
+    sub_main_func_004DC5D0(em, 8);
+#endif
     if (quest_w.x08 == 0) {
         em->ang[1] = 0x8000;
         switch (game_w.stage) {
@@ -332,6 +356,38 @@ void em01_init(EMW *em) {
             break;
         }
     }
+#ifdef MHG_PS2      /* G: init-time char set, no act set, hit points from the vital table, stage timer lists */
+    game_func_00549FE0(em, 1, 0, 0);
+    em->x388 = 0;
+    w->x06 = 0;
+    em->x792 = em->x302 = game_func_005499A0(em, 0);
+    em->x839 = 1;
+    em->x88B = 1;
+    em->x765 = 1;
+    game_func_0054A1D0(em, em01_stay_tm_g);
+    game_func_0054A230(em, em01_runaway_tm_g);
+    w->dang = 0x4000;
+    w->pitch_spd = 0x100;
+    w->turn = 0x200;
+    w->bank_spd = 0x100;
+    w->bank_max = 0x2000;
+    w->turn_left = 0;
+    em->x734 = 3;
+    EMF(em, u8, 0x735) = 0;
+    w->x48 = 0;
+    w->x49 = 0;
+    w->x4A = 0;
+    f = em->x948 & 1;
+    em->x948 = f;
+    if (f == 0) {
+        switch (em->kind) {
+        case 1: case 0x2A: case 0x25: case 0xB: case 0x29: case 0x31:
+            em->ex[0xA3] = 0;
+            eft09_set(em);
+            break;
+        }
+    }
+#else
     em_char_set(em, 1, 0, 0);
     em->x388 = 0;
     em01_act_set(em, 0, 1, 0);
@@ -371,8 +427,11 @@ void em01_init(EMW *em) {
         }
         }
     }
+#endif
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static u16 *em_act_search2_00566C90(EMW *em, u16 *tbl) {
     EM01W *w = (EM01W *)em->ex;
     u16 *p = &tbl[w->x19++ * 2];
@@ -383,7 +442,9 @@ static u16 *em_act_search2_00566C90(EMW *em, u16 *tbl) {
     }
     return p;
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void act_dist_select_00566CD0(EMW *em) {
     u8 type = em->x734;
     u8 idx = EMF(em, u8, 0x735);
@@ -427,8 +488,13 @@ void act_dist_select_00566CD0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 void em01_to_normal(em, a, b) EMW *em; s16 a; s16 b; {
+#ifdef MHG_PS2
+    f32 r;
+#endif
     if (em->x734 != 0) {
         act_dist_select_00566CD0(em);
         return;
@@ -438,7 +504,16 @@ void em01_to_normal(em, a, b) EMW *em; s16 a; s16 b; {
         em->x388 = 0;
         em->x3F4 = 0;
         em->x839 = 1;
+#ifdef MHG_PS2
+        if (em->kind == 1 || em->kind == 0x2A || em->kind == 0x25) {
+            r = 0.1f;
+        } else {
+            r = 0.3f;
+        }
+        if (em->x302 < (s16)(em->x792 * r)) {
+#else
         if (em->x302 < (s16)(em->x792 * ((em->kind == 1) ? 0.1f : 0.3f))) {
+#endif
             em01_act_set(em, 0, 1, 0);
         } else if (em->x888 == 0) {
             em01_act_set(em, 0, 1, 0);
@@ -460,7 +535,9 @@ void em01_to_normal(em, a, b) EMW *em; s16 a; s16 b; {
     em->x3F4 = 0;
     em01_act_set(em, 0, 1, 0);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em01_to_fly(em, mode) EMW *em; int mode; {
     if (em->x734 != 3) {
         act_dist_select_00566CD0(em);
@@ -477,3 +554,4 @@ void em01_to_fly(em, mode) EMW *em; int mode; {
         break;
     }
 }
+#endif

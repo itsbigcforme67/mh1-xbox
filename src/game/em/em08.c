@@ -8,6 +8,7 @@
  * - fly_adjy2: per-frame height/depth correction read from piecewise
  *   tables (fly_adjy2_hosei_tbl / fly_adjz2_hosei_tbl). */
 #include "em.h"
+#include "version.h"
 
 /* em08's part of the per-monster work at EMW+0x444. */
 typedef struct EM08W {
@@ -42,12 +43,15 @@ void em_rate_clear(EMW *);
 void speed_add_g(EMW *, s32 *);
 u8 em08_senkai_pos_no(EMW *em, f32 *out);
 
+#if !defined(G_PART) || G_PART == 1
 void em08_act_act_set(EMW *em, u16 no, u16 arg) {
     em->act_spd = 1.0f;
     em->x388 = 0;
     em_act_set2(em, 0, no, arg);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em08_move_act_set(EMW *em, u16 no, u16 arg) {
     EM08W *w = (EM08W *)em->ex;
 
@@ -81,7 +85,9 @@ void em08_move_act_set(EMW *em, u16 no, u16 arg) {
     }
     em_act_set2(em, 1, no, arg);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 void em08_fly_act_set(EMW *em, u16 no, u16 arg) {
     EM08W *w = (EM08W *)em->ex;
     f32 pt[3];
@@ -107,7 +113,9 @@ void em08_fly_act_set(EMW *em, u16 no, u16 arg) {
     case 20:
     case 21:
     case 22:
+#ifndef VERSION_MHG
     case 23:
+#endif
         break;
     case 4:
     case 5:
@@ -191,7 +199,9 @@ void em08_fly_act_set(EMW *em, u16 no, u16 arg) {
     }
     em_act_set2(em, 2, no, arg);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em08_atk_act_set(EMW *em, u16 no, u16 arg) {
     EM08W *w = (EM08W *)em->ex;
 
@@ -213,7 +223,9 @@ void em08_atk_act_set(EMW *em, u16 no, u16 arg) {
     }
     em_act_set2(em, 3, no, arg);
 }
+#endif
 
+#if !defined(G_PART)
 void em08_act_set(EMW *em, int kind, u16 no, u16 arg) {
     if (em->x8C3 == 0) {
         em_cdm_act_flag_ck(em);
@@ -242,7 +254,9 @@ void em08_act_set(EMW *em, int kind, u16 no, u16 arg) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em08_fly_adjy2_init(EMW *em, u8 type) {
     EM08W *w = (EM08W *)em->ex;
 
@@ -273,11 +287,15 @@ void em08_fly_adjy2_init(EMW *em, u8 type) {
     }
     em_rate_clear(em);
 }
+#endif
 
+#if !defined(G_PART)
 static u8 fly_adjy2_subx(EMW *em, EM08W *w) {
     return 0;
 }
+#endif
 
+#if !defined(G_PART)
 static u8 fly_adjy2_suby(EMW *em, EM08W *w) {
     f32 (*tbl)[2] = fly_adjy2_hosei_tbl_00659560[w->adj_type];
     u8 ret = 0;
@@ -315,7 +333,9 @@ static u8 fly_adjy2_suby(EMW *em, EM08W *w) {
     }
     return ret;
 }
+#endif
 
+#if !defined(G_PART)
 static u8 fly_adjy2_subz(EMW *em, EM08W *w) {
     f32 (*tbl)[2] = fly_adjz2_hosei_tbl_006596C8[w->adj_type];
     u8 ret = 0;
@@ -350,7 +370,9 @@ static u8 fly_adjy2_subz(EMW *em, EM08W *w) {
     }
     return ret;
 }
+#endif
 
+#if !defined(G_PART)
 u8 em08_fly_adjy2(EMW *em) {
     EM08W *w = (EM08W *)em->ex;
     u8 ret = 0;
@@ -373,7 +395,9 @@ u8 em08_fly_adjy2(EMW *em) {
     }
     return ret;
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 u8 em08_senkai_pos_no(EMW *em, f32 *out) {
     u32 i;
     EM_STG_POS *p;
@@ -385,7 +409,7 @@ u8 em08_senkai_pos_no(EMW *em, f32 *out) {
 
     pos = 0;
     p = em->area->stg_pos;
-    for (i = 0; i < 88; p++, i++) {
+    for (i = 0; i < STG_POS_N; p++, i++) {
         if (p->stg == -1 || em->area->stg_pos[i].stg == em->stg) {
             pos = em->area->stg_pos[i].pos;
             break;
@@ -419,3 +443,4 @@ u8 em08_senkai_pos_no(EMW *em, f32 *out) {
     out[2] = pos[i][2];
     return n;
 }
+#endif

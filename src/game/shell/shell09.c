@@ -1,5 +1,6 @@
 /* shell09 - game.bin 0x006331C0-0x00633B48. Blasts/shockwaves; some types
  * also spawn a second shell09 for the wind-noise effect ("kaze oto"). */
+#include "g_alias.h"
 #include "shell.h"
 #include "game.h"
 #include "pl.h"
@@ -15,9 +16,14 @@ void pl_atck_data_set_shl(SHLW *, void *, int, u8 *);
 void se_req2(int, int, int, VEC3 *, int, int);
 u16 ran_suu(int);
 void release_prim(s16);
+#ifdef MHG_PS2
+void game_func_00666260(SHLW *sh);
+void game_func_00666350(SHLW *sh);     /* G: mode 3 runs shell09_m again for the poison cloud (arg 19), else shell09_d */
+#endif
 
 #if defined(VERSION_MHG) && !defined(__MWERKS__)
-static void shell09_set_com(SHLW *sh);     /* defined in the G block */
+/* defined in the G block */
+static void shell09_set_com(SHLW *sh);
 #endif
 static void shell09_move(SHLW *sh);
 static void shell09_kaze_oto_set(SHLW *sh);
@@ -27,6 +33,7 @@ static void shell09_m(SHLW *sh);
 static void shell09_d(SHLW *sh);
 static void shell09_e(SHLW *sh);
 
+#if !defined(G_PART) || G_PART == 4
 #if !defined(VERSION_MHG) || defined(__MWERKS__)    /* MH1; G on the PC: the G block at the end of the file */
 static void shell09_set_com(SHLW *sh) {
     sh->type = 9;
@@ -39,14 +46,27 @@ static void shell09_set_com(SHLW *sh) {
     case 0xE:
     case 0xF:
     case 0x10:
+#ifdef MHG_PS2
+    case 20:            /* G: the big bombs */
+    case 22:
+#endif
         shell09_kaze_oto_set(sh);
         break;
     }
+#ifdef MHG_PS2
+    sh->x06 = 0;
+#endif
 }
 #endif
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 #if !defined(VERSION_MHG) || defined(__MWERKS__)    /* MH1; G on the PC: the G block at the end of the file */
+#ifdef MHG_PS2
+void Shell09_set(VEC3 *pos, int arg, int stg, int skill) {     /* G: x06 = the bomber skill flag */
+#else
 void Shell09_set(VEC3 *pos, int arg, int stg) {
+#endif
     SHLW *sh;
 
     if ((sh = pull_shell_work(0)) != 0) {
@@ -56,10 +76,15 @@ void Shell09_set(VEC3 *pos, int arg, int stg) {
         sh->x7A = 0;
         sh->stg = stg;
         shell09_set_com(sh);
+#ifdef MHG_PS2
+        sh->x06 = skill;
+#endif
     }
 }
 #endif
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 #if !defined(VERSION_MHG) || defined(__MWERKS__)    /* MH1; G on the PC: the G block at the end of the file */
 void Shell09_set_pl(PLW *pl, VEC3 *pos, int arg) {
     SHLW *sh;
@@ -67,7 +92,11 @@ void Shell09_set_pl(PLW *pl, VEC3 *pos, int arg) {
     if ((sh = pull_shell_work(0)) != 0) {
         sh->arg = arg;
         flvecCopy(&sh->pos2, pos);
+#ifdef MHG_PS2
+        if (arg != 2 && arg != 22) {
+#else
         if (arg != 2) {
+#endif
             sh->em_no = pl->id;
             sh->x7A = ((EMW *)pl)->x10;
             sh->owner = pl;
@@ -82,7 +111,9 @@ void Shell09_set_pl(PLW *pl, VEC3 *pos, int arg) {
     }
 }
 #endif
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void Shell09_set_em(EMW *em, VEC3 *pos, int arg) {
     SHLW *sh;
 
@@ -97,7 +128,9 @@ void Shell09_set_em(EMW *em, VEC3 *pos, int arg) {
         shell09_set_com(sh);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void Shell09_set_pl2(PLW *pl, VEC3 *pos, int arg, int stg) {
     SHLW *sh;
 
@@ -112,7 +145,9 @@ void Shell09_set_pl2(PLW *pl, VEC3 *pos, int arg, int stg) {
         shell09_set_com(sh);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 #if !defined(VERSION_MHG) || defined(__MWERKS__)    /* MH1; G on the PC: the G block at the end of the file */
 static void shell09_kaze_oto_set(SHLW *sh) {
     SHLW *nw;
@@ -136,6 +171,14 @@ static void shell09_kaze_oto_set(SHLW *sh) {
     case 4:
         arg = 5;
         break;
+#ifdef MHG_PS2
+    case 20:            /* G: the big bombs have their own wind noise */
+        arg = 21;
+        break;
+    case 22:
+        arg = 23;
+        break;
+#endif
     default:
         return;
     }
@@ -149,10 +192,15 @@ static void shell09_kaze_oto_set(SHLW *sh) {
         nw->xC8 = sh->xC8;
         flvecCopy(&nw->pos2, &sh->pos2);
         nw->stg = sh->stg;
+#ifdef MHG_PS2
+        nw->x06 = 0;
+#endif
     }
 }
 #endif
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void shell09_move(SHLW *sh) {
     switch (sh->mode) {
     case 0:
@@ -165,7 +213,7 @@ static void shell09_move(SHLW *sh) {
         shell09_d(sh);
         break;
     case 3:
-        shell09_d(sh);
+        GV(shell09_d, game_func_00666260)(sh);
         break;
     case 4:
         shell09_d(sh);
@@ -181,16 +229,24 @@ static void shell09_move(SHLW *sh) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 8
 #if !defined(VERSION_MHG) || defined(__MWERKS__)    /* MH1; G on the PC: the G block at the end of the file */
 static void shell09_se_req(SHLW *sh) {
     if (sh->stg == game_w.stage) {
         switch (sh->arg) {
         case 0:
         case 0x10:
+#ifdef MHG_PS2
+        case 20:
+#endif
             se_req2(1, 0x4D, 0, &sh->pos2, 1, 0);
             break;
         case 2:
+#ifdef MHG_PS2
+        case 22:
+#endif
             se_req2(1, 0x4F, 0, &sh->pos2, 1, 0);
             break;
         case 7:
@@ -207,7 +263,9 @@ static void shell09_se_req(SHLW *sh) {
     }
 }
 #endif
+#endif
 
+#if !defined(G_PART) || G_PART == 9
 #if !defined(VERSION_MHG) || defined(__MWERKS__)    /* MH1; G on the PC: the G block at the end of the file */
 static void shell09_i(SHLW *sh) {
     sh->mode++;
@@ -218,48 +276,86 @@ static void shell09_i(SHLW *sh) {
     case 0:
     case 2:
     case 0x10:
+#ifdef MHG_PS2
+    case 20:
+    case 22:
+#endif
         shell_flag_set(sh, 4);
-        atck_data_set_shl(sh, atck_data_no[sh->arg], shell09_tbl);
+        atck_data_set_shl(sh, GV(atck_data_no[sh->arg], sh->arg + 1), shell09_tbl);
         break;
     case 6:
         shell_flag_set(sh, 0);
-        atck_data_set_shl(sh, atck_data_no[sh->arg], shell09_tbl);
+        atck_data_set_shl(sh, GV(atck_data_no[sh->arg], sh->arg + 1), shell09_tbl);
         break;
     case 1:
     case 4:
+#ifdef MHG_PS2
+    case 18:
+#endif
         shell_flag_set(sh, 0x200);
-        pl_atck_data_set_shl(sh, sh->owner, atck_data_no[sh->arg], shell09_tbl);
+        pl_atck_data_set_shl(sh, sh->owner, GV(atck_data_no[sh->arg], sh->arg + 1), shell09_tbl);
         break;
     case 7:
     case 8:
     case 0xE:
     case 0xF:
         shell_flag_set(sh, 4);
-        pl_atck_data_set_shl(sh, sh->owner, atck_data_no[sh->arg], shell09_tbl);
+        pl_atck_data_set_shl(sh, sh->owner, GV(atck_data_no[sh->arg], sh->arg + 1), shell09_tbl);
         break;
     case 9:
     case 0xA:
+#ifdef MHG_PS2
+    case 21:
+    case 23:
+#endif
         shell_flag_set(sh, 0x400);
-        atck_data_set_shl(sh, atck_data_no[sh->arg], shell09_tbl);
+        atck_data_set_shl(sh, GV(atck_data_no[sh->arg], sh->arg + 1), shell09_tbl);
         break;
     case 0xD:
         shell_flag_set(sh, 0x400);
-        pl_atck_data_set_shl(sh, sh->owner, atck_data_no[sh->arg], shell09_tbl);
+        pl_atck_data_set_shl(sh, sh->owner, GV(atck_data_no[sh->arg], sh->arg + 1), shell09_tbl);
         break;
     default:
         shell_flag_set(sh, 0);
-        pl_atck_data_set_shl(sh, sh->owner, atck_data_no[sh->arg], shell09_tbl);
+        pl_atck_data_set_shl(sh, sh->owner, GV(atck_data_no[sh->arg], sh->arg + 1), shell09_tbl);
         break;
     }
+#ifdef MHG_PS2
+    game_func_00666350(sh);     /* G: the bomber skill raises the blast power */
+    sh->x88 = shell09_body_tbl[sh->body];
+#else
     sh->x88 = shell09_body_tbl[sh->arg];
+#endif
     sh->x8C = 0;
     sh->char0 = 0;
     sh->prim = 0;
 }
 #endif
+#endif
 
+#if !defined(G_PART)
 #if !defined(VERSION_MHG) || defined(__MWERKS__)    /* MH1; G on the PC: the G block at the end of the file */
 static void shell09_m(SHLW *sh) {
+#ifdef MHG_PS2      /* G: kind 18 also sets its wind noise; the poison cloud (19) lasts 80 ticks */
+    s16 limit;
+
+    if ((sh->arg == 1 || sh->arg == 4 || sh->arg == 18) && sh->x61 <= 0) {
+        shell09_kaze_oto_set(sh);
+        sh->x61 = 0;
+        sh->mode = 2;
+        return;
+    }
+    if (sh->arg != 19) {
+        limit = 40;
+    } else {
+        limit = 80;
+    }
+    if (++sh->char0 > limit) {
+        sh->x61 = 0;
+        sh->mode = 2;
+        return;
+    }
+#else
     if ((sh->arg == 1 || sh->arg == 4) && sh->x61 <= 0) {
         shell09_kaze_oto_set(sh);
         sh->x61 = 0;
@@ -270,16 +366,23 @@ static void shell09_m(SHLW *sh) {
         sh->x61 = 0;
         sh->mode++;
     }
+#endif
     if (sh->prim != 0) {
         flvecCopy(&sh->prim->pos, &sh->pos2);
         add_prim(ot1, sh->prim, 0x20, 0);
     }
 }
 #endif
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 #if !defined(VERSION_MHG) || defined(__MWERKS__)    /* MH1; G on the PC: the G block at the end of the file */
 static void shell09_d(SHLW *sh) {
+#ifdef MHG_PS2
+    if ((sh->arg == 1 || sh->arg == 4 || sh->arg == 18) && sh->mode == 3) {     /* G: kind 18 too */
+#else
     if ((sh->arg == 1 || sh->arg == 4) && sh->mode == 3) {
+#endif
         shell09_kaze_oto_set(sh);
     }
     sh->xB = 0;
@@ -290,10 +393,13 @@ static void shell09_d(SHLW *sh) {
     }
 }
 #endif
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void shell09_e(SHLW *sh) {
     push_shell_work(sh);
 }
+#endif
 
 #if defined(VERSION_MHG) && !defined(__MWERKS__)
 /* PS2 Monster Hunter G's shell09 (blast areas) for the PC (agent A, 15 Oct 2026; written from G game.bin
@@ -447,13 +553,20 @@ static void shell09_i(SHLW *sh) {
 }
 
 static void shell09_m(SHLW *sh) {
+    s16 limit;
+
     if ((sh->arg == 1 || sh->arg == 4 || sh->arg == 18) && sh->x61 <= 0) {
         shell09_kaze_oto_set(sh);
         sh->x61 = 0;
         sh->mode = 2;
         return;
     }
-    if (++sh->char0 > (sh->arg == 19 ? 80 : 40)) {
+    if (sh->arg != 19) {
+        limit = 40;
+    } else {
+        limit = 80;
+    }
+    if (++sh->char0 > limit) {
         sh->x61 = 0;
         sh->mode = 2;
         return;

@@ -13,6 +13,16 @@ extern u8 *cw;                 /* client work (D_6DD7E0, 0xBF40 bytes): u8 acces
 #else
 #define CWPLAYER(i) (cw + (i) * 0x2FC)  /* per member records start at cw+0x1334 */
 #endif
+#if defined(VERSION_MHG) && defined(__MWERKS__) && !defined(VERSION_MH2)
+/* G: 0x5C-byte member records; the id (MH1 +0x132C) at +0x38C and the mini data (MH1 +0x1346) at +0x3A8 */
+#undef CWPLAYER
+#define CWPLAYER(i) (cw + (i) * 0x5C)
+#define CWP_ID 0x38C
+#define CWP_MINI 0x3A8
+#else
+#define CWP_ID 0x132C
+#define CWP_MINI 0x1346
+#endif
 
 #ifdef VERSION_MH2
 typedef struct LBCOMMER { s8 mac[6]; u8 _pad06[2]; char name[0x10]; u8 _pad18[0x11C - 0x18]; } LBCOMMER; /* MH2: 0x11C bytes */
@@ -244,7 +254,11 @@ void pl_flag_clr();
 void flvecApplyMat33();
 void Lb_put_hint();
 void adx_se_set();
+#if defined(VERSION_MHG) && defined(__MWERKS__)
+int Lb_put_set01();   /* G returns whether the message was shown */
+#else
 void Lb_put_set01();
+#endif
 int Lb_check_hotel();
 void NPCZoomInCameraCancel();
 void Eft06_set(f32, PLW *, int, int, int);

@@ -1,6 +1,7 @@
 /* shell14 - game.bin 0x00635680-0x00635E68. em09's charge attack: a ball
  * that grows between two joints for ~320 frames, flickers and crackles,
  * then explodes (effect 14 + a shell09 blast). Ends early if em09 stops. */
+#include "g_alias.h"
 #include "shell.h"
 #include "game.h"
 #include "prim.h"
@@ -29,7 +30,11 @@ int em09_status_ck(EMW *);
 void flvecCopy(void *, void *);
 void se_req2(int, int, int, VEC3 *, int, int);
 void eft14_set(VEC3 *, int, f32);
+#ifdef MHG_PS2
+void Shell09_set(VEC3 *, int, int, int);
+#else
 void Shell09_set(VEC3 *, int, int);
+#endif
 void Eft02_set2(int, int, int, VEC3 *);
 void release_prim(s16);
 void flmatMakeScale(FLMAT *, f32, f32, f32);
@@ -64,14 +69,22 @@ void shell14_set(EMW *em, int arg) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 5
 static void shell14_pos_get(SHLW *sh, EMW *em) {
     VEC3 a, b;
 
     get_joint_pos_em(em, 6, &a);
     get_joint_pos_em(em, 9, &b);
     sh->pos2.x = (a.x + b.x) / 2.0f;
+#ifdef MHG_PS2 /* G: kind 1 rises with its scale */
+    if (sh->arg == 1) {
+        sh->pos2.y = 20.0f * sh->rate[0] + (a.y + b.y) / 2.0f;
+    } else {
+        sh->pos2.y = 20.0f + (a.y + b.y) / 2.0f;
+    }
+#else
     sh->pos2.y = 20.0f + (a.y + b.y) / 2.0f;
+#endif
     sh->pos2.z = (a.z + b.z) / 2.0f;
     sh->ang[0] = em->ang[0];
     sh->ang[1] = em->ang[1];
@@ -119,17 +132,33 @@ static void shell14_i00(SHLW *sh) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 7
 static void shell14_m00(SHLW *sh) {
     EMW *em = sh->owner;
 
     switch (sh->x05) {
     case 0:
+#ifdef MHG_PS2
+        if (sh->arg == 1) {
+            sh->rate[0] += 0.1f;
+        } else {
+            sh->rate[0] += 1.0f / 30.0f;
+        }
+        if (--sh->char0 <= 0) {
+            sh->x05++;
+            if (sh->arg == 1) {
+                sh->rate[0] = 3.0f;
+            } else {
+                sh->rate[0] = 1.0f;
+            }
+        }
+#else
         sh->rate[0] += 1.0f / 30.0f;
         if (--sh->char0 <= 0) {
             sh->x05++;
             sh->rate[0] = 1.0f;
         }
+#endif
         if (em09_status_ck(em) != 1) {
             sh->be_flag ^= 1;
             sh->mode++;
@@ -148,7 +177,15 @@ static void shell14_m00(SHLW *sh) {
         if (++sh->char0 >= 340 || em09_status_ck(em) != 1) {
             if (sh->stg == game_w.stage) {
                 eft14_set(&sh->pos2, 0, 1.0f);
+#ifdef MHG_PS2
+                if (sh->arg == 1) {
+                    Shell09_set(&sh->pos2, 2, sh->stg, 0);
+                } else {
+                    Shell09_set(&sh->pos2, 0, sh->stg, 0);
+                }
+#else
                 Shell09_set(&sh->pos2, 0, sh->stg);
+#endif
             }
             sh->be_flag ^= 1;
             sh->mode++;
@@ -202,9 +239,26 @@ static void shell14_i(SHLW *sh) {
 }
 #endif
 
-#if !defined(G_PART)
+#ifdef MHG_PS2
+void game_func_00668640(SHLW *sh); /* G: m of the new barrels */
+#endif
+#if !defined(G_PART) || G_PART == 8
 static void shell14_m(SHLW *sh) {
+#ifdef MHG_PS2
+    switch (sh->arg) {
+    case 0:
+    default:
+    case 1:
+        shell14_m00(sh);
+        break;
+    case 2:
+    case 3:
+        game_func_00668640(sh);
+        break;
+    }
+#else
     shell14_m00(sh);
+#endif
     if (sh->prim != 0) {
         flvecCopy(&sh->prim->pos, &sh->pos2);
         add_prim(ot1, sh->prim, 0x20, 0);
@@ -229,7 +283,7 @@ static void shell14_e(SHLW *sh) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 6
 static void shell14_trans(PRIM *pr) {
     FLMAT mat;
     SHLW *sh;
@@ -246,7 +300,11 @@ static void shell14_trans(PRIM *pr) {
         m = mw->mat;
         flmatMakeScale(&mat, sh->rate[0], sh->rate[0], sh->rate[0]);
         flmatSetTrans(&mat, pr->pos[0], pr->pos[1], pr->pos[2]);
+#ifdef MHG_PS2 /* G: the shell's own facing */
+        flmatRotXYZ33(&mat, 0.0f, DEG2RAD(ANG2DEG(sh->ang[1])), 0.0f);
+#else
         flmatRotXYZ33(&mat, 0.0f, DEG2RAD(ANG2DEG(em->ang[1])), 0.0f);
+#endif
         cl = &mw->clay[item_chr_tbl_00389C10[sh->arg]];
         flSetRenderState(0x1A, (u32)&mat);
         if (cl != 0 && cl->handle != -1) {

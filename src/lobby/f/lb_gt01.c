@@ -1,4 +1,5 @@
 /* lb_gt01 - near-match fixes 0x005DB760-0x005DB7C8: http_test_14. Whole file in lb_t.c. */
+#include "g_alias.h"
 #include "lobby_f.h"
 #include "lbsys_g.h"
 typedef struct LBM { u8 p[0x2FC]; } LBM;

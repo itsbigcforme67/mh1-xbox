@@ -413,7 +413,11 @@ static void pl_horm_sub(PLW *pl);
 
 
 
-#if !defined(G_PART)
+#ifdef MHG_PS2
+int func_0012D170(void);
+extern s16 *pl_supp_tbl_g[];    /* G: supply lists used when main 0x12D170 says so */
+#endif
+#if !defined(G_PART) || G_PART == 56
 static void Pl_item_charge(PLW *pl) {
     s16 i;
     s16 *p;
@@ -425,6 +429,18 @@ static void Pl_item_charge(PLW *pl) {
         pl->item[i].id = 0;
         pl->item[i].num = 0;
     }
+#ifdef MHG_PS2
+    if (func_0012D170() == 1) {
+        p = pl_supp_tbl_g[pl->work8BF];
+    } else {
+        p = pl_supp_tbl[pl->work8BF + pl->kind * 6];
+    }
+    while ((n = *p) != -1) {
+        u16 a = p[1];
+        p += 2;
+        Pl_item_supply(pl, 0, a, n);
+    }
+#else
     p = pl_supp_tbl[pl->work8BF + pl->kind * 6];
     n = *p;
     while (n != -1) {
@@ -433,6 +449,7 @@ static void Pl_item_charge(PLW *pl) {
         Pl_item_supply(pl, 0, a, n);
         n = *p;
     }
+#endif
 }
 #endif
 
@@ -511,7 +528,7 @@ void player_mv(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 55
 void pl_init(int mode) {
     int i;
     PLW *pl;
@@ -519,7 +536,7 @@ void pl_init(int mode) {
     pl_cnt_w[1] = 0;
     pl_cnt_w[0] = 1;
     pl = player_work;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < GV(8, 10); i++) {
         if (pl->be_flag != 0) {
             pl->work568 = get_prim();
             if (pl->work568 != -1) {
@@ -1815,7 +1832,7 @@ block_31:
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 51
 static void ex_atk_ck(PLW *pl, s32 arg1) {
     s32 temp_a0;
     s32 temp_v0;
@@ -9682,7 +9699,7 @@ static void pl_at102(PLW *pl, s32 unused_arg) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 54
 static void pl_attack(PLW *pl) {
     pl->work350 = 0;
     switch (pl->flag15) {
@@ -9921,7 +9938,7 @@ static void pl_attack(PLW *pl) {
         pl_at078(pl, 0);
         break;
     case 0x4F:
-        pl_at078(pl, 1);
+        GV(pl_at078, pl_at077)(pl, 1);
         break;
     case 0x50:
         pl_at049(pl, 2);
@@ -10126,7 +10143,7 @@ static void pl_dm001(PLW *pl, s32 arg1) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 52
 static void pl_dm002(PLW *pl) {
     f32 sp90[3];
     f32 sp80[3];
@@ -10293,7 +10310,7 @@ b:
 
 
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 53
 static void pl_dm005(PLW *pl) {
     f32 sp90[3];
     f32 sp80[3];

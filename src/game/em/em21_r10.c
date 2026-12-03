@@ -1,4 +1,5 @@
 /* em21_r10 - monster 21 AI 0x006060F0-0x00607CD4: em_dmg16_006060F0, em_dmg17_006061D0, em_dmg18_006063E0, em_dmg19_00606600, em_dmg20_00606700, em_dmg21, em_dmg22, em_demo00_00606B70, em_die00_00606C90, em_die01_00606E20, em_die02_00606F90, em_die03_006073F0, em_move00_006075D0, em_move01_00607730, em_move02_006077C0, em_move03_006079A0, em_move04_00607A60, em_move05_00607C10, em_move06_00607CA0. Whole file in em21_nm.c. */
+#include "g_alias.h"
 #include "em.h"
 #include "game.h"
 #include "fl.h"
@@ -329,6 +330,12 @@ extern HIRE_ADD *hire_down_add_tbl_0066EE40[4];
 
 
 
+#ifdef MHG_PS2
+/* G: sets x388 and picks the range from it */
+void game_func_0062DB60(EMW *em, int x388, int flag);
+#endif
+
+#if !defined(G_PART) || G_PART == 4
 static void em_dmg16_006060F0(EMW *em, EM21W *w) {
     u8 temp_a1;
 
@@ -337,7 +344,11 @@ static void em_dmg16_006060F0(EMW *em, EM21W *w) {
     case 0:
         em->x05 = temp_a1 + 1;
         em->x3F4 = 0;
+#ifdef MHG_PS2
+        game_func_0062DB60(em, 0, 0);
+#else
         em->x388 = 0;
+#endif
         em_char_set(em, 0x79, 0xC, 0);
         em_cmd_reset(em);
         break;
@@ -358,7 +369,9 @@ static void em_dmg16_006060F0(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_dmg17_006061D0(EMW *em, EM21W *w) {
     u8 temp_a1;
     u8 temp_a1_2;
@@ -424,7 +437,9 @@ static void em_dmg17_006061D0(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_dmg18_006063E0(EMW *em, EM21W *w) {
     s32 temp_v0;
     u8 temp_a1;
@@ -496,7 +511,9 @@ static void em_dmg18_006063E0(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 static void em_dmg19_00606600(EMW *em, EM21W *w) {
     u8 temp_a1;
 
@@ -505,11 +522,15 @@ static void em_dmg19_00606600(EMW *em, EM21W *w) {
     switch (temp_a1) {                              /* irregular */
     case 0:
         em->x05 = temp_a1 + 1;
+#ifdef MHG_PS2
+        game_func_0062DB60(em, 0, 0);
+#else
         em->x388 = 0;
+#endif
         em->x3F4 = 0;
         em_char_set(em, 0x62, 0, 0);
         em->x88B = 1;
-        Em_Sleep_End(em);
+        GV(Em_Sleep_End, Em_Sleep2_End)(em);
         break;
     case 1:
         if (em->x194 == 0) {
@@ -530,7 +551,9 @@ static void em_dmg19_00606600(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 static void em_dmg20_00606700(EMW *em, EM21W *w) {
     u8 temp_a1;
 
@@ -539,11 +562,15 @@ static void em_dmg20_00606700(EMW *em, EM21W *w) {
     switch (temp_a1) {                              /* irregular */
     case 0:
         em->x05 = temp_a1 + 1;
+#ifdef MHG_PS2
+        game_func_0062DB60(em, 0, 0);
+#else
         em->x388 = 0;
+#endif
         em->x3F4 = 0;
         em_char_set(em, 0x62, 0, 0);
         em->x88B = 1;
-        Em_Sleep2_End(em);
+        GV(Em_Sleep2_End, Em_Sleep_End)(em);
         break;
     case 1:
         if (em->x194 == 0) {
@@ -564,7 +591,9 @@ static void em_dmg20_00606700(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 void em_dmg21(EMW *em, EM21W *w) {
     u8 temp_a1;
 
@@ -574,7 +603,11 @@ void em_dmg21(EMW *em, EM21W *w) {
         em->x05 = temp_a1 + 1;
         em->x3F4 = 0;
         em_char_set(em, 0x7C, 0, 0);
+#ifdef MHG_PS2
+        game_func_0062DB60(em, 1, 0);
+#else
         em->x388 = 1;
+#endif
         em_cmd_reset(em);
         Em_Mahi_End(em);
         break;
@@ -586,7 +619,9 @@ void em_dmg21(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_dmg22(EMW *em, EM21W *w) {
     f32 v[3];
     f32 v2[3];
@@ -672,7 +707,9 @@ void em_dmg22(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_demo00_00606B70(EMW *em, EM21W *w) {
     f32 v[3];
     s32 temp_a0;
@@ -709,7 +746,9 @@ static void em_demo00_00606B70(EMW *em, EM21W *w) {
         sound_call_sub_00608D00(em, 0x57, 0x23);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_die00_00606C90(EMW *em, EM21W *w) {
     s32 temp_v1;
     u8 temp_a0;
@@ -759,7 +798,9 @@ static void em_die00_00606C90(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_die01_00606E20(EMW *em, EM21W *w) {
     s32 temp_v1;
     u8 temp_a0;
@@ -807,7 +848,9 @@ static void em_die01_00606E20(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_die02_00606F90(EMW *em, EM21W *w) {
     f32 temp_f1;
     f32 temp_f1_2;
@@ -950,7 +993,9 @@ static void em_die02_00606F90(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_die03_006073F0(EMW *em, EM21W *w) {
     s32 temp_v1;
     u8 temp_a0;
@@ -1010,7 +1055,9 @@ static void em_die03_006073F0(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em_move00_006075D0(EMW *em, EM21W *w) {
     switch (em->x15) {
     case 0:
@@ -1069,7 +1116,9 @@ void em_move00_006075D0(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em_move01_00607730(EMW *em, EM21W *w) {
     u8 temp_a2;
 
@@ -1089,7 +1138,9 @@ void em_move01_00607730(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em_move02_006077C0(EMW *em, EM21W *w) {
     switch (em->x15) {
     case 0:
@@ -1172,7 +1223,9 @@ void em_move02_006077C0(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em_move03_006079A0(EMW *em, EM21W *w) {
     switch (em->x15) {
     case 0:
@@ -1201,7 +1254,9 @@ void em_move03_006079A0(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_move04_00607A60(EMW *em, EM21W *w) {
     switch (em->x15) {
     case 0:
@@ -1275,7 +1330,9 @@ void em_move04_00607A60(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_move05_00607C10(EMW *em, EM21W *w) {
     u8 temp_a2;
 
@@ -1295,7 +1352,9 @@ void em_move05_00607C10(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_move06_00607CA0(EMW *em, EM21W *w) {
     switch (em->x15) {
     case 0:
@@ -1303,3 +1362,4 @@ void em_move06_00607CA0(EMW *em, EM21W *w) {
         break;
     }
 }
+#endif

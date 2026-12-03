@@ -1,4 +1,5 @@
 /* lb_gpc02 - item box / plaza chat / eft25 0x0060D810-0x0060D918: plaza_chat_log_disp_line, plaza_name_sprint. Whole file in lb_pc.c. */
+#include "g_alias.h"
 #include "lobby_f.h"
 #ifndef __MWERKS__
 signed char SoftKeyboard_move();   /* (declared before its first use) */
@@ -7,8 +8,8 @@ extern char PitMenu[];
 /* plaza chat log state bytes (bss 0x39DADE..) */
 #define PZ_HEAD (*(u8 *)0x39DADE)   /* newest entry index */
 #define PZ_COUNT (*(u8 *)0x39DADF)  /* number of entries */
-#define PZ_TOP (*(u8 *)0x39DAE0)    /* first visible entry */
-#define PZ_ATEND (*(u8 *)0x39DAE1)  /* window shows the last entry */
+#define PZ_TOP (*(u8 *)GV(0x39DAE0, 0x2FF2B7))    /* first visible entry */
+#define PZ_ATEND (*(u8 *)GV(0x39DAE1, 0x2FF2B8))  /* window shows the last entry */
 #define PZ_ARROWS (*(u8 *)0x39DAE2) /* bit0 scroll down arrow, bit1 scroll up arrow, bit2/3 scrolled this frame */
 void SoftKeyboard_pos_set(f32, int);
 int SoftKeyboard_set();
@@ -58,23 +59,26 @@ void Lb_send_chat();
 
 
 
+#if !defined(G_PART) || G_PART == 1
 int plaza_chat_log_disp_line(int a) {
     int n = a & 0xFF;
     int sum = 0;
-    int head = *(u8 *)0x39DADE - 1;
+    int head = *(u8 *)GV(0x39DADE, 0x2FF2B5) - 1;
     int i = head - n;
-    int cnt = *(u8 *)0x39DADF - n;
+    int cnt = *(u8 *)GV(0x39DADF, 0x2FF2B6) - n;
     if (cnt != 0) {
         do {
             i &= 0x3F;
             cnt -= 1;
-            sum = (sum + *(u8 *)(PitMenu + i * 0x5D + 0x61)) & 0xFF;
+            sum = (sum + *(u8 *)(PitMenu + i * GV(0x5D, 0x5F) + GV(0x61, 0x6A))) & 0xFF;
             i -= 1;
         } while (cnt != 0);
     }
     return sum;
 }
+#endif
 
+#if !defined(G_PART)
 void plaza_name_sprint(s8 *dst, s8 *src) {
     int n;
     s8 *d;
@@ -107,3 +111,15 @@ void plaza_name_sprint(s8 *dst, s8 *src) {
     dst[11] = 0x46;
     dst[12] = 0;
 }
+#endif
+
+#if !defined(G_PART) || G_PART == 2
+#ifdef MHG_PS2
+/* G only */
+extern char lit_g_0063E908[];
+int sprintf(char *, const char *, ...);
+void lobby_func_0058EDD0(char *d, char *s) {
+    sprintf(d, lit_g_0063E908, s);
+}
+#endif
+#endif

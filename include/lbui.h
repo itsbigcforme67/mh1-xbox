@@ -48,6 +48,34 @@ typedef struct LB_NETW {
     u8 _pad33;          /* 0x33 (MH1 0x13) */
     u8 x10;             /* 0x34 (MH1 0x10: PC only, lbsys_g.h) */
 } LB_NETW;
+#elif defined(VERSION_MHG) && defined(__MWERKS__)
+/* PS2 G's layout (from tl_exit_sub_menu and the plaza menus): the three s16 fields moved in front of the bytes, which
+   start at +0x22 */
+typedef struct LB_NETW {
+    u8 _g00[0x18];
+    s16 idx;            /* 0x18 */
+    u8 _g1A[0x1C - 0x1A];
+    s16 x24;            /* 0x1C */
+    s16 x26;            /* 0x1E */
+    s16 x28;            /* 0x20 */
+    u8 depth;           /* 0x22 */
+    u8 step;            /* 0x23 */
+    u8 x04;             /* 0x24 */
+    u8 x05;             /* 0x25 */
+    u8 _g26;
+    s8 x06;             /* 0x27 */
+    u8 sel;             /* 0x28 */
+    u8 menu;            /* 0x29 */
+    u8 cur;             /* 0x2A */
+    s8 x0A;             /* 0x2B */
+    u8 _g2C;
+    u8 x0C;             /* 0x2D */
+    s8 x0D;             /* 0x2E */
+    s8 x0E;             /* 0x2F */
+    u8 yesno;           /* 0x30 */
+    u8 x10;             /* 0x31 */
+    s8 x12;             /* 0x32 */
+} LB_NETW;
 #else
 typedef struct LB_NETW {
     s16 idx;            /* 0x00 loop index (chat members) */
@@ -75,6 +103,12 @@ typedef struct LB_NETW {
 } LB_NETW;
 #endif
 typedef LB_NETW LB_TLMENU;
+/* the yes/no flag of the net window: G keeps it at +0x30 (PS2 G only; the PC keeps MH1's layout, see lbsys_g.h) */
+#if defined(VERSION_MHG) && defined(__MWERKS__)
+#define PNET_YESNO(p) (((u8 *)(p))[0x30])
+#else
+#define PNET_YESNO(p) ((p)->yesno)
+#endif
 
 /* plaza / lobby info tables (main .bss): 0x15C bytes per entry */
 typedef struct LB_PINFO {

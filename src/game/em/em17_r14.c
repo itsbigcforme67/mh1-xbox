@@ -1,4 +1,5 @@
 /* em17_r14 - monster 17 AI 0x005E0D20-0x005E152C: em_move00_005E0D20, em_move01_005E0F60, em_move02_005E1030, em_move03_005E11A0, em_move04_005E1270, em_move05_005E1400, em_move06_005E1490. Whole file in em17_nm.c. */
+#include "g_alias.h"
 #include "em.h"
 #include "game.h"
 #include "fl.h"
@@ -155,8 +156,14 @@ void em_fly23_005DE080(EMW *em, EM17W *w);
 void em_atk00_005DE2C0(EMW *em, EM17W *w);
 void em_atk02_005DE360(EMW *em, EM17W *w);
 void em_atk03_005DE370(EMW *em, EM17W *w);
+#ifdef MHG_PS2 /* G: atk04 and atk05 take a kind; attack 2 is G's own */
+void em_atk04_005DE3F0(EMW *em, EM17W *w, int kind);
+void em_atk05_005DE530(EMW *em, EM17W *w, int kind);
+void game_func_0060A580(EMW *em, EM17W *w);
+#else
 void em_atk04_005DE3F0(EMW *em, EM17W *w);
 void em_atk05_005DE530(EMW *em, EM17W *w);
+#endif
 void em_atk06_005DE710(EMW *em, EM17W *w);
 void em_atk07_005DE800(EMW *em, EM17W *w);
 void em_atk08_005DE9E0(EMW *em, EM17W *w);
@@ -188,6 +195,9 @@ void em_die00_005E07A0(EMW *em, EM17W *w);
 void em_die01_005E08A0(EMW *em, EM17W *w);
 void em_die02_005E09C0(EMW *em, EM17W *w);
 void em_die03_005E0B90(EMW *em, EM17W *w);
+#ifdef MHG_PS2
+void game_func_00622FE0(EMW *em, EM17W *w);
+#endif
 void em17_soukou_dm_sel_set(EMW *em);
 void em_move00_005E0D20(EMW *em, EM17W *w);
 void em_move01_005E0F60(EMW *em, EM17W *w);
@@ -339,6 +349,7 @@ extern u8 *em17_act_add[3];
 
 
 
+#if !defined(G_PART) || G_PART == 1
 void em_move00_005E0D20(EMW *em, EM17W *w) {
     u8 temp_v1;
 
@@ -444,7 +455,9 @@ void em_move00_005E0D20(EMW *em, EM17W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_move01_005E0F60(EMW *em, EM17W *w) {
     u8 temp_v1;
 
@@ -481,7 +494,9 @@ void em_move01_005E0F60(EMW *em, EM17W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_move02_005E1030(EMW *em, EM17W *w) {
     u8 temp_a2;
 
@@ -528,7 +543,51 @@ void em_move02_005E1030(EMW *em, EM17W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 4
+#ifdef MHG_PS2 /* G: attacks 1, 2, 7, 10 and 11 (kinds of atk04/atk05) */
+void em_move03_005E11A0(EMW *em, EM17W *w) {
+    switch (em->x15) {
+    case 0:
+        em_atk00_005DE2C0(em, w);
+        break;
+    case 1:
+        em_atk07_005DE800(em, w);
+        break;
+    case 2:
+        game_func_0060A580(em, w);
+        break;
+    case 3:
+        em_atk03_005DE370(em, w);
+        break;
+    case 4:
+        em_atk04_005DE3F0(em, w, 0);
+        break;
+    case 5:
+        em_atk05_005DE530(em, w, 0);
+        break;
+    case 6:
+        em_atk06_005DE710(em, w);
+        break;
+    case 7:
+        em_atk05_005DE530(em, w, 1);
+        break;
+    case 8:
+        em_atk08_005DE9E0(em, w);
+        break;
+    case 9:
+        em_atk09_005DEAA0(em, w);
+        break;
+    case 10:
+        em_atk05_005DE530(em, w, 2);
+        break;
+    case 11:
+        em_atk04_005DE3F0(em, w, 1);
+        break;
+    }
+}
+#else
 void em_move03_005E11A0(EMW *em, EM17W *w) {
     u8 temp_v1;
 
@@ -565,7 +624,10 @@ void em_move03_005E11A0(EMW *em, EM17W *w) {
         break;
     }
 }
+#endif
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_move04_005E1270(EMW *em, EM17W *w) {
     u8 temp_v1;
 
@@ -638,7 +700,9 @@ void em_move04_005E1270(EMW *em, EM17W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em_move05_005E1400(EMW *em, EM17W *w) {
     u8 temp_a2;
 
@@ -655,11 +719,13 @@ void em_move05_005E1400(EMW *em, EM17W *w) {
         em_die02_005E09C0(em, w);
         break;
     case 3:
-        em_die03_005E0B90(em, w);
+        GV(em_die03_005E0B90, game_func_00622FE0)(em, w);
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_move06_005E1490(EMW *em, EM17W *w) {
     u8 temp_a2;
 
@@ -682,3 +748,4 @@ void em_move06_005E1490(EMW *em, EM17W *w) {
         break;
     }
 }
+#endif

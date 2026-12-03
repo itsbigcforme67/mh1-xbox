@@ -1,4 +1,5 @@
 /* lb_arm - one translation unit 0x0053C520-0x0053D7CC (lbtu3). */
+#include "g_alias.h"
 #include "lobby_s.h"
 #include "lbsys_g.h"
 extern char User_data[];
@@ -23,6 +24,9 @@ extern u8 D_3C7004_c10[];
 extern char lit_543_00655878[];
 extern char *shop_warning[];
 extern char *my_job_str[2];
+#ifdef MHG_PS2
+extern char *my_job_str_g[];   /* G: outside the small data (0x2EF048) */
+#endif
 extern char lit_551_00655880[];
 extern char lit_585_00655888[];
 extern char lb_shop_msg[];
@@ -212,9 +216,16 @@ s32 lb_armor_itemBuy() {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 4
+#ifdef MHG_PS2
+int lobby_func_0054F360();
+#endif
 s32 lb_armor_itemSell() {
+#ifdef MHG_PS2
+    Lb_make_mySrcEquip(*(s16 *)((char *)lbShop.tbl + lobby_func_0054F360(lbShop.tbl, lbShop.cur) * 8));   /* G maps the cursor first */
+#else
     Lb_make_mySrcEquip(*(s16 *)((char *)lbShop.tbl + lbShop.cur * 8));
+#endif
     cnWrap_SoundRequest(0);
     return 1;
 }
@@ -454,15 +465,15 @@ void Lb_put_job_limit(u16 kind, s16 id) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 3
 void Lb_put_my_job() {
     font_set_palette(5);
     flfntSetSize(0x12, 0x12);
     flfntLocate(0x124, 0x3C);
-    if (*(u8 *)0x3C738D == 7) {
-        font_print(lit_551_00655880, my_job_str[0]);
+    if (*(u8 *)GV(0x3C738D, 0x32CE85) == 7) {
+        font_print(lit_551_00655880, GV(my_job_str, my_job_str_g)[0]);
     } else {
-        font_print(lit_551_00655880, my_job_str[1]);
+        font_print(lit_551_00655880, GV(my_job_str, my_job_str_g)[1]);
     }
 }
 #endif
@@ -535,13 +546,17 @@ void lb_armor_listItem(int arg0, int arg1, int arg2, s16 arg3) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 5
 void armor_shop_trans() {
     u8 *e;
 
     e = lb_pit.pos + lb_pit.x08 * 8;
     switch (lbShop.step) {
+#ifdef MHG_PS2
+    case 1:     /* G: no talk on step 1 rather than step 0 */
+#else
     case 0:
+#endif
     case 2:
         break;
     default:
@@ -551,3 +566,12 @@ void armor_shop_trans() {
 }
 #endif
 
+#if !defined(G_PART) || G_PART == 6
+#ifdef MHG_PS2
+/* G only */
+void Lb_put_shopYesNo();
+void lobby_func_0054FC60() {
+    Lb_put_shopYesNo();
+}
+#endif
+#endif

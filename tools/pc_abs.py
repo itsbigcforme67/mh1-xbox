@@ -24,8 +24,15 @@ import sys
 
 LINE = re.compile(r"^(\w+) = 0x([0-9A-Fa-f]+);(?:\s*//\s*(?:type:(\w+))?\s*(?:size:0x([0-9A-Fa-f]+))?)?")
 CAST = re.compile(r"\(\s*(\w+(?:\s*\*)+)\s*\)\s*0x([0-9A-Fa-f]{6,8})\b")
-# MH2V(mh1, mh2): on MH1 and G the MH1 address stands (done first, or CAST would not see it)
-MH2V_ADDR = re.compile(r"\bMH2V\(\s*(0x[0-9A-Fa-f]{6,8})\s*,\s*0x[0-9A-Fa-f]+\s*\)")
+# MH2V(mh1, mh2): on MH1 and G the MH1 address stands (done first, or CAST would not see it). The MH1 side may itself be a
+# GV(mh1, g) pair: MH2V(GV(0xMH1, 0xG), 0xMH2).
+ADDR = r"0x[0-9A-Fa-f]{6,8}"
+GVPAIR = r"GV\(\s*" + ADDR + r"\s*,\s*" + ADDR + r"\s*\)"
+MH2V_ADDR = re.compile(r"\bMH2V\(\s*(" + ADDR + "|" + GVPAIR + r")\s*,\s*0x[0-9A-Fa-f]+\s*\)")
+# GV(mh1, g) outside VERSION=mhg (MH1, and MH2 where the PC build's GV is the MH1 value): the MH1 address stands
+GV_ADDR = re.compile(r"\bGV\(\s*(" + ADDR + r")\s*,\s*" + ADDR + r"\s*\)")
+# VERSION=mhg: `(T *)GV(0xMH1, 0xG)` (include/g_alias.h) is the same kind of literal, with G's address given
+GVCAST = re.compile(r"\(\s*(\w+(?:\s*\*)+)\s*\)\s*GV\(\s*0x([0-9A-Fa-f]{6,8})\s*,\s*0x([0-9A-Fa-f]{6,8})\s*\)")
 
 
 def main_mhg(src):
@@ -52,7 +59,7 @@ def main_mhg(src):
 
     def fix(m):
         a = int(m.group(2), 16)
-        g = tr.get(a)
+        g = int(m.group(3), 16) if m.re is GVCAST else tr.get(a)
         if g is None:
             i = bisect.bisect_right(tk, a) - 1
             if i < 0 or a - tk[i] > 0x40:
@@ -68,7 +75,7 @@ def main_mhg(src):
         used[name] = 1
         return "(%s)(rt_abs_%s + 0x%X)" % (m.group(1), name, g - va)
 
-    return CAST.sub(fix, src), used
+    return CAST.sub(fix, GVCAST.sub(fix, src)), used
 
 
 def main_mh2(src):
@@ -112,15 +119,17 @@ def main_mh2(src):
             g = tr[tk[i]] + (a - tk[i])
         return host(m.group(1), g, m.group(0))
 
-    src = re.sub(r"\(\s*(\w+(?:\s*\*)+)\s*\)\s*MH2V\(\s*0x[0-9A-Fa-f]{6,8}\s*,\s*(0x[0-9A-Fa-f]+)\s*\)",
+    src = re.sub(r"\(\s*(\w+(?:\s*\*)+)\s*\)\s*MH2V\(\s*(?:" + ADDR + "|" + GVPAIR + r")\s*,\s*(0x[0-9A-Fa-f]+)\s*\)",
                  lambda m: host(m.group(1), int(m.group(2), 16), m.group(0)), src)
-    return CAST.sub(fix, src), used
+    return CAST.sub(fix, GV_ADDR.sub(r"\1", src)), used
 
 
 def main():
     src = open(sys.argv[1]).read()
     if os.environ.get("VERSION") != "mh2":
         src = MH2V_ADDR.sub(r"\1", src)
+    if os.environ.get("VERSION") not in ("mhg", "mh2"):
+        src = GV_ADDR.sub(r"\1", src)
     if os.environ.get("VERSION") in ("mhg", "mh2"):
         out, used = (main_mh2 if os.environ.get("VERSION") == "mh2" else main_mhg)(src)
         if not used:

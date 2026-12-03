@@ -1,4 +1,5 @@
 /* flfnt04 - 0x00217480-0x00217544: flfntPaletteTrans, flfntDrawStart. Whole file in flfnt_nm.c. */
+#include "g_alias.h"
 #include "types.h"
 
 typedef unsigned __int128 u128;
@@ -21,13 +22,15 @@ typedef struct FNP {
     u8 sh;              /* 0x1D size h */
     s16 pal;            /* 0x1E palette 0..31 */
     u8 *palbuf;         /* 0x20 palette data (0x40 bytes each) */
+#ifdef VERSION_MHG
+    s32 cnt[6];         /* G: six layers (font_set_stack_no) */
+    u8 *list[6];
+#else
     s32 cnt[5];         /* 0x24 requests per layer */
     u8 *list[5];        /* 0x38 request lists */
+#endif
     u32 strlen;         /* 0x4C bytes used in the string buffer */
     u8 *str;            /* 0x50 string buffer */
-#ifdef VERSION_MHG
-    s32 _g50[2];        /* G: 8 more bytes before halftype */
-#endif
     s32 halftype;       /* 0x54 */
     s32 x58;            /* 0x58 */
     s32 x5C;            /* 0x5C */
@@ -85,11 +88,38 @@ int flfntSjis2Index(u32 c);
 void flfntPaletteTrans();
 void flnecCheckFont(int idx);
 
+#if !defined(G_PART)
 void flfntPaletteTrans() {
     /* does nothing */
 }
+#endif
 
+#ifdef MHG_PS2
+void func_001D67F0(void);   /* G's texture reload */
+#define NPG(t, o) (*(t *)((u8 *)np + (o)))   /* G FNP tail: the DMA fields sit at 0x49BC.. */
+#endif
+#if !defined(G_PART) || G_PART == 1
 void flfntDrawStart(void) {
+#ifdef MHG_PS2
+    flSetRenderState(0x61, 0x1000000);
+    flSetRenderState(0x60, 0);
+    flSetRenderState(0x5F, 5);
+    system_w[0x2C] = 0xFF;
+    system_w[0x2D] = 0xFF;
+    SetTrnslMode(4, 5);
+    flSetRenderState(0x6C, 0);
+    np->x5C = -1;
+    flnecCheckString();
+    func_001D67F0();
+    NPG(s32, 0x49BC) = (*(u32 *)(flPs2State + 0x410) + 0xF) & ~0xF;
+    NPG(u32, 0x49C0) = NPG(s32, 0x49BC);
+    if (*(u32 *)(flPs2State + 0x40C) - NPG(u32, 0x49C0) >= 0x10) {
+        NPG(u32, 0x49C0) += 0x10;
+        NPG(s32, 0x49C4) = 0;
+        NPG(s32, 0x49C8) = 0;
+        NPG(s32, 0x49CC) = -1;
+    }
+#else
     np->x58 = -1;
     if (flnecCheckString() != 0) {
         flfntCacheFlush();
@@ -104,4 +134,6 @@ void flfntDrawStart(void) {
         np->dnum = 0;
         np->dx = -1;
     }
+#endif
 }
+#endif

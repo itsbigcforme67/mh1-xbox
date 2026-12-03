@@ -1,5 +1,6 @@
 /* em10, one translation unit: game.bin 0x005ACC60-0x005AF528. Matching functions of em10_nm.c (that file holds the
  * whole code including the near-matches); see it for the description. */
+#include "g_alias.h"
 #include "em.h"
 #include "pl.h"
 #include "game.h"
@@ -16,6 +17,9 @@ typedef struct EM10W {
     u8 _pad19;
     u8 x1A;             /* 0x1A cleared each frame by talk_move */
     u8 sel;             /* 0x1B yes/no cursor (0 yes) */
+#ifdef MHG_PS2
+    s16 x1C;            /* 0x1C G: 30 after a message of kind 1, 4 or 5 */
+#endif
 } EM10W;
 
 /* One row of talk_tbl (8 bytes). */
@@ -54,6 +58,21 @@ extern u16 map4_trade_sp[];
 extern EM10_TRADE map4_trade_nm[];
 extern u16 map6_trade_sp[];
 extern EM10_TRADE map6_trade_nm[];
+#ifdef MHG_PS2
+/* G trade rows: give_rare is given one time in five. */
+typedef struct EM10_TRADE_G {
+    u16 take;           /* 0x0 0xFFFF ends the list */
+    u16 give;           /* 0x2 */
+    u16 give_rare;      /* 0x4 */
+} EM10_TRADE_G;
+
+extern u16 em10_trade_sp2_g[4];
+extern u16 em10_trade_sp4_g[4];
+extern u16 em10_trade_sp6_g[4];
+extern EM10_TRADE_G em10_trade_nm2_g[];
+extern EM10_TRADE_G em10_trade_nm4_g[];
+extern EM10_TRADE_G em10_trade_nm6_g[];
+#endif
 extern EM10_POS em10_start_pos05[];
 extern EM10_POS em10_start_pos16[];
 extern EM10_POS em10_start_pos41[];
@@ -91,6 +110,7 @@ void eft01_set(EMW *, s16);
 void em10_main_sub(EMW *em);
 void em10_to_normal(EMW *em, int flag, int a, int b);
 
+#if !defined(G_PART) || G_PART == 1
 int em10_search_set(EMW *em) {
     PLW *pl = &player_work[game_w.master];
 
@@ -108,15 +128,35 @@ int em10_search_set(EMW *em) {
     }
     return 0;
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 static void em10_msg_set(EMW *em, u16 no) {
+#ifdef MHG_PS2
+    EM10W *w = (EM10W *)em->ex;
+
+#endif
     ((PLW *)player_work)[game_w.master].x8C6 = 10;
     em->x2D6 = 0;
     em->x2D8 = no;
     em->x2DA = 0;
     ((EM10W *)em->ex)->sel = 1;
+#ifdef MHG_PS2
+    switch (talk_tbl[em->x2D8].kind) {
+    case 1:
+    case 4:
+    case 5:
+        w->x1C = 30;
+        break;
+    default:
+        w->x1C = 0;
+        break;
+    }
+#endif
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em10_msg_set2(EMW *em) {
     s16 r2;
     s16 sum;
@@ -156,8 +196,227 @@ void em10_msg_set2(EMW *em) {
     em->x2D6 = 0;
     em->x2DA = 0;
     w->sel = 1;
+#ifdef MHG_PS2
+    switch (talk_tbl[em->x2D8].kind) {
+    case 1:
+    case 4:
+    case 5:
+        w->x1C = 30;
+        break;
+    default:
+        w->x1C = 0;
+        break;
+    }
+#endif
 }
+#endif
 
+#if defined(G_PART) && G_PART != 7
+void em10_msg_set(EMW *em, u16 no); /* static of part 7 */
+#endif
+#if !defined(G_PART) || G_PART == 9
+#ifdef MHG_PS2
+int talk_move(EMW *em) {
+    u16 *sp;
+    EM10_TALK *t;
+    EM10_TRADE_G *nm;
+    u8 res;
+    int n;
+    PLW *pl;
+    EM10W *w;
+
+    pl = &player_work[game_w.master];
+    t = &talk_tbl[em->x2D8];
+    pl->x8C6 = 5;
+    w = (EM10W *)em->ex;
+    if (em->x2DA < 300) {
+        em->x2DA++;
+    } else {
+        em->x2DA = 300;
+    }
+    switch (em->x2D6) {
+    case 0:
+        if (NPC_Message(t->msg, em->x2DA, t->x03, w->sel) == 0) {
+            if (w->x1C != 0) {
+                w->x1C--;
+            }
+            if ((pl->sw.trg & 0x60) && w->x1A == 0 && w->x1C == 0) {
+                switch (t->kind) {
+                case 0:
+                    pl->x8C6 = 0;
+                    break;
+                case 3:
+                    switch (game_w.x2E) {
+                    default:
+                    case 2:
+                        sp = em10_trade_sp2_g;
+                        nm = em10_trade_nm2_g;
+                        break;
+                    case 4:
+                        sp = em10_trade_sp4_g;
+                        nm = em10_trade_nm4_g;
+                        break;
+                    case 6:
+                        sp = em10_trade_sp6_g;
+                        nm = em10_trade_nm6_g;
+                        break;
+                    }
+                    res = 0;
+                    if (Pl_item_num_ck(pl, 0x1C0) >= 0x63 && Pl_item_num_ck3(pl, 0x77) > 0) {
+                        em->x6E2 = 0x1C0;
+                        em->x6E0 = 0x77;
+                        res = 3;
+                    }
+                    if (res == 0) {
+                        while (*sp != 0xFFFF) {
+                            if (Pl_item_num_ck(pl, *sp) > 0) {
+                                em->x6E2 = *sp;
+                                em->x6E0 = 0x8B;
+                                if (Pl_item_num_ck3(pl, em->x6E0) > 0) {
+                                    res = 1;
+                                    break;
+                                }
+                            }
+                            sp++;
+                        }
+                    }
+                    if (res == 0) {
+                        while (nm->take != 0xFFFF) {
+                            if (Pl_item_num_ck(pl, nm->take) > 0) {
+                                em->x6E2 = nm->take;
+                                if ((u16)ran_suu(1) % 100 >= 20) {
+                                    em->x6E0 = nm->give;
+                                } else {
+                                    em->x6E0 = nm->give_rare;
+                                }
+                                if (Pl_item_num_ck3(pl, em->x6E0) > 0) {
+                                    res = 2;
+                                    break;
+                                }
+                            }
+                            nm++;
+                        }
+                    }
+                    switch (res) {
+                    case 0:
+                        em10_msg_set2(em);
+                        break;
+                    case 1:
+                        em10_msg_set(em, 6);
+                        break;
+                    case 2:
+                        em10_msg_set(em, 10);
+                        break;
+                    case 3:
+                        em10_msg_set(em, 0xE);
+                        break;
+                    }
+                    break;
+                case 6:
+                    em10_msg_set2(em);
+                    break;
+                case 7:
+                    pl->x8C6 = 0;
+                    Pl_item_stack(pl, em->x6E0, 1);
+                    set01_set(1, 0xD, em->x6E0);
+                    break;
+                case 4:
+                    if (w->sel == 0) {
+                        em_act_set(em, 0, 9);
+                        se_req(6, 0x21, Snd_em_id_conv_tbl[10]);
+                        switch (em->x2D8) {
+                        case 6:
+                            n = -1;
+                            em10_msg_set(em, 7);
+                            break;
+                        case 10:
+                            n = -1;
+                            em10_msg_set(em, 0xB);
+                            break;
+                        case 14:
+                            n = -0x63;
+                            em10_msg_set(em, 0xF);
+                            break;
+                        }
+                        Pl_item_stack(pl, em->x6E2, n);
+                        Pl_item_stack(pl, em->x6E0, 1);
+                        if ((s16)n != -0x63) {
+                            set01_set(1, 0x10, em->x6E2);
+                        } else {
+                            set01_set(1, 0x11, em->x6E2);
+                        }
+                        set01_set(1, 0xD, em->x6E0);
+                    } else {
+                        se_req(6, 0x20, Snd_em_id_conv_tbl[10]);
+                        em10_msg_set(em, 8);
+                    }
+                    break;
+                case 5:
+                    if (w->sel == 0) {
+                        se_req(6, 0x21, Snd_em_id_conv_tbl[10]);
+                        em10_msg_set2(em);
+                    } else {
+                        se_req(6, 0x20, Snd_em_id_conv_tbl[10]);
+                        pl->x8C6 = 0;
+                    }
+                    break;
+                case 1:
+                    if (w->sel == 0) {
+                        se_req(6, 0x21, Snd_em_id_conv_tbl[10]);
+                        if (t->yes != 0xFF) {
+                            em_act_set(em, 0, 9);
+                            em10_msg_set(em, t->yes);
+                        } else {
+                            pl->x8C6 = 0;
+                        }
+                    } else {
+                        se_req(6, 0x20, Snd_em_id_conv_tbl[10]);
+                        if (t->no != 0xFF) {
+                            em10_msg_set(em, t->no);
+                        } else {
+                            pl->x8C6 = 0;
+                        }
+                    }
+                    break;
+                case 2:
+                    if (t->yes != 0xFF) {
+                        em10_msg_set(em, t->yes);
+                    } else {
+                        pl->x8C6 = 0;
+                    }
+                    break;
+                case 8:
+                    em10_msg_set(em, (u16)ran_suu(1) % 20 + 0x10);
+                    break;
+                case 9:
+                    em10_msg_set(em, (u16)ran_suu(1) % 22 + 0x24);
+                    break;
+                }
+            } else {
+                switch (t->kind) {
+                case 1:
+                case 4:
+                case 5:
+                    if ((pl->sw.trg & 0x800) && w->sel != 0) {
+                        w->sel = 0;
+                        se_req(7, 0x16, 0);
+                    }
+                    if ((pl->sw.trg & 0x400) && w->sel == 0) {
+                        w->sel = 1;
+                        se_req(7, 0x16, 0);
+                    }
+                    break;
+                }
+            }
+        } else if ((pl->sw.trg & 0x60) && em->x2DA > 10) {
+            em->x2DA = 300;
+        }
+        break;
+    }
+    w->x1A = 0;
+    return 0;
+}
+#else
 int talk_move(EMW *em) {
     u16 *sp;
     EM10_TALK *t;
@@ -329,7 +588,10 @@ int talk_move(EMW *em) {
     w->x1A = 0;
     return 0;
 }
+#endif
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em10_init(EMW *em) {
     u16 n;
     EM10W *w = (EM10W *)em->ex;
@@ -408,7 +670,9 @@ void em10_init(EMW *em) {
     em_dur_init(em);
     em->x734 = 0;
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em10_to_normal(EMW *em, int flag, int a, int b) {
     EM10W *w = (EM10W *)em->ex;
 
@@ -439,7 +703,9 @@ void em10_to_normal(EMW *em, int flag, int a, int b) {
     }
     em->ex[0x90] = 1;
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em10_turn_sub(EMW *em) {
     u32 spd;
     u16 tgt;
@@ -458,7 +724,9 @@ void em10_turn_sub(EMW *em) {
         em->ang[1] = (ang - spd) & 0xFFFF;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act00(EMW *em) {
     EM10W *w = (EM10W *)em->ex;
     PLW *pl = &player_work[game_w.master];
@@ -501,7 +769,9 @@ void em_act00(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act01(EMW *em) {
     EM10W *w = (EM10W *)em->ex;
 
@@ -527,7 +797,9 @@ void em_act01(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act02(EMW *em) {
     f32 d[3];
     f32 v[3];
@@ -571,7 +843,9 @@ void em_act02(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 8
 static void em_act03_005AE060(EMW *em) {
     EM10W *w = (EM10W *)em->ex;
     PLW *pl = &player_work[game_w.master];
@@ -625,7 +899,9 @@ static void em_act03_005AE060(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act04(EMW *em) {
     PLW *pl = &player_work[game_w.master];
 
@@ -645,7 +921,9 @@ void em_act04(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act05(EMW *em, int type) {
     EM10W *w = (EM10W *)em->ex;
     PLW *pl = &player_work[game_w.master];
@@ -684,7 +962,9 @@ void em_act05(EMW *em, int type) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act06(EMW *em) {
     PLW *pl = &player_work[game_w.master];
 
@@ -721,7 +1001,9 @@ void em_act06(EMW *em) {
         em_act_set(em, 0, 3);
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act09(EMW *em) {
     EM10W *w = (EM10W *)em->ex;
     PLW *pl = &player_work[game_w.master];
@@ -750,7 +1032,9 @@ void em_act09(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act10(EMW *em) {
     EM10W *w = (EM10W *)em->ex;
     PLW *pl = &player_work[game_w.master];
@@ -781,7 +1065,9 @@ void em_act10(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void em_act11(EMW *em) {
     PLW *pl = &player_work[game_w.master];
 
@@ -801,7 +1087,9 @@ void em_act11(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em_move00_005AE9A0(EMW *em) {
     em->mode_old = em->mode;
     em->x15_old = em->x15;
@@ -844,7 +1132,9 @@ void em_move00_005AE9A0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em10_main(EMW *em) {
     em->x40C = 0x63;
     em->x40E = 0x63;
@@ -855,7 +1145,9 @@ void em10_main(EMW *em) {
     }
     em10_turn_sub(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em10_main_sub(EMW *em) {
     switch (em->mode) {
     case 0:
@@ -884,7 +1176,9 @@ void em10_main_sub(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 void sound_call(EMW *em, int frame, int code, int joint) {
     f32 p[3];
 
@@ -893,7 +1187,9 @@ void sound_call(EMW *em, int frame, int code, int joint) {
         Em_se_req2(em, code, 0, p, 6, 0);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 void sound_call_com(EMW *em, int frame, int code, int joint) {
     f32 p[3];
 
@@ -902,7 +1198,9 @@ void sound_call_com(EMW *em, int frame, int code, int joint) {
         Em_se_req2_com(em, code, 0, p, 6, 0);
     }
 }
+#endif
 
+#if !defined(G_PART)
 void ef_move_sub(EMW *em, EM10W *w) {
     if (em->char0 != w->char0) {
         w->char0 = em->char0;
@@ -1016,9 +1314,11 @@ void ef_move_sub(EMW *em, EM10W *w) {
         break;
     }
 }
+#endif
 
 /* File statics in the original, named by address because data outside
  * this file (the monster program tables) points at them. */
+#if !defined(G_PART) || G_PART == 5
 void em10_effect_move_005AF4C0(EMW *em) {
     EM10W *w = (EM10W *)em->ex;
 
@@ -1031,10 +1331,15 @@ void em10_effect_move_005AF4C0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 void em10_local_init_005AF510(EMW *em) {
     eft01_set(em, 0);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 void dummy_em_prog_005AF520(void) {
 }
+#endif

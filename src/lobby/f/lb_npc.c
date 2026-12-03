@@ -1,3 +1,4 @@
+#include "g_alias.h"
 /* lb_npc - one translation unit 0x0059DB40-0x005A2A1C (lbtu3). */
 #include "lbsys_g.h"
 #include "lbnpc_proto.h"
@@ -208,7 +209,7 @@ s8 kind;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 6
 void npcMvENJOY(em, kind)
 EMW *em;
 s8 kind;
@@ -236,7 +237,7 @@ s8 kind;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 7
 void npcMvTALK(em, kind)
 EMW *em;
 s8 kind;
@@ -258,7 +259,7 @@ s8 kind;
         }
         break;
     case 1:
-        if (lb_sys.x68 == 6) {
+        if (lb_sys.x68 == GV(6, 7)) {
             Lb_act_set(em, 0, 0x74);
         }
         break;
@@ -266,25 +267,34 @@ s8 kind;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 19
 void npcMvWARP(em)
 EMW *em;
 {
     LB_NPCMV *mv = (LB_NPCMV *)em->ex;
     s16 i;
     LB_ROUTE *r;
+#ifdef MHG_PS2
+    /* G: the warp keeps its route at +4 and its index at +0x2C */
+    struct { u8 _p0[4]; LB_ROUTE *route; u8 _p8[0x2C - 8]; s16 idx; } *wv = (void *)em->ex;
+#define WARP_ROUTE (wv->route)
+#define WARP_IDX (wv->idx)
+#else
+#define WARP_ROUTE (mv->route)
+#define WARP_IDX (mv->idx)
+#endif
 
-    if (mv->route == 0) {
+    if (WARP_ROUTE == 0) {
         Lb_act_set(em, 0, 0);
     }
-    i = mv->idx;
-    r = &mv->route[i];
+    i = WARP_IDX;
+    r = &WARP_ROUTE[i];
     *(VEC3 *)em->pos = *(VEC3 *)r->pos;
     Lb_act_set(em, 0, 0, i);
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 8
 void npcMvDOWN(em, kind)
 EMW *em;
 s8 kind;
@@ -317,7 +327,7 @@ s8 kind;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 20
 void npcMvTOPL(em)
 EMW *em;
 {
@@ -528,7 +538,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 9
 void npcMvBOARD(em, kind)
 EMW *em;
 s8 kind;
@@ -557,7 +567,7 @@ s8 kind;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 10
 void npcMvSHOP(em, kind)
 EMW *em;
 s8 kind;
@@ -587,7 +597,7 @@ s8 kind;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 11
 void npcMvBEER(em)
 EMW *em;
 {
@@ -704,7 +714,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 12
 void npcMvWALL(em)
 EMW *em;
 {
@@ -731,7 +741,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 13
 void npcMvKEGA(em, kind)
 EMW *em;
 s8 kind;
@@ -856,7 +866,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 14
 void lb_npc_bar_move(em)
 EMW *em;
 {
@@ -930,7 +940,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 21
 void lb_npc_mother_move(em)
 EMW *em;
 {
@@ -993,7 +1003,11 @@ EMW *em;
             return;
         case 1:
             mv->x2D = 1;
-            if (lb_sys.x68 != 0xC && lb_sys.x68 != 0x2B) {
+            if (lb_sys.x68 != GV(0xC, 0xD) && lb_sys.x68 != GV(0x2B, 0x31)
+#ifdef MHG_PS2
+                && lb_sys.gx04 != 7
+#endif
+                ) {
                 em->x05++;
                 Lb_pl_chr_set(em, 0x2B2, 0xA, 0);
                 return;
@@ -1010,7 +1024,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 15
 void lb_npc_father_move(em)
 EMW *em;
 {
@@ -1109,7 +1123,7 @@ EMW *em;
             return;
         case 1:
             mv->x2D = 1;
-            if (lb_sys.x68 != 9) {
+            if (lb_sys.x68 != GV(9, 10)) {
                 Lb_pl_chr_set(em, 0x2A8, 0x10, 0);
                 em->x05++;
                 return;
@@ -1137,7 +1151,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 16
 void lb_npc_old_material(em)
 EMW *em;
 {
@@ -1210,7 +1224,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 17
 void lb_npc_old_mix(em)
 EMW *em;
 {
@@ -1328,7 +1342,7 @@ asm void lb_npc_old_guild()
 #endif
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 18
 void npcCatSLEEP(em)
 EMW *em;
 {
@@ -1347,7 +1361,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 22
 void npcCatFOOTWORK(em)
 EMW *em;
 {
@@ -1363,7 +1377,7 @@ EMW *em;
         return;
     case 1:
         if (mv->kind == 0x53) {
-            if (lb_sys.x68 == 0x11 && LBS8(9) == 0 && LBS8(6) == 2 && mv->x26 == 0) {
+            if (lb_sys.x68 == GV(0x11, 0x13) && LBS8(9) == 0 && LBS8(6) == 2 && mv->x26 == 0) {
                 Lb_act_set(em, 0, 0x85);
                 return;
             }
@@ -1386,7 +1400,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 23
 void npcCatRUN(em)
 EMW *em;
 {
@@ -1489,7 +1503,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 24
 void npcCatWAITER(em)
 EMW *em;
 {
@@ -1607,7 +1621,7 @@ EMW *em;
                 em->work08 = 3;
                 return;
             }
-            if (*(s32 *)((u8 *)&lb_sys + LBSYS_OFS(0x68)) != 0x11 || LBS8(6) == 6 || LBS8(6) == 7) {
+            if (*(s32 *)((u8 *)&lb_sys + LBSYS_OFS(0x68)) != GV(0x11, 0x13) || LBS8(6) == 6 || LBS8(6) == 7) {
                 ex->x26 = 0;
                 *(s16 *)((u8 *)&lb_sys + LBSYS_OFS(0x76)) = 0;
                 Lb_act_set(em, 0, 0);
@@ -1623,7 +1637,7 @@ EMW *em;
         }
         break;
     case 6:
-        if (*(s32 *)((u8 *)&lb_sys + LBSYS_OFS(0x68)) != 0x11 || LBS8(6) == 6 || LBS8(6) == 7) {
+        if (*(s32 *)((u8 *)&lb_sys + LBSYS_OFS(0x68)) != GV(0x11, 0x13) || LBS8(6) == 6 || LBS8(6) == 7) {
             ex->x26 = 0;
             *(s16 *)((u8 *)&lb_sys + LBSYS_OFS(0x76)) = 0;
             ex->idx = 0;
@@ -1650,7 +1664,7 @@ EMW *em;
         }
         break;
     case 7:
-        if (*(s32 *)((u8 *)&lb_sys + LBSYS_OFS(0x68)) != 0x11 || LBS8(6) == 6 || LBS8(6) == 7) {
+        if (*(s32 *)((u8 *)&lb_sys + LBSYS_OFS(0x68)) != GV(0x11, 0x13) || LBS8(6) == 6 || LBS8(6) == 7) {
             ex->x26 = 0;
             *(s16 *)((u8 *)&lb_sys + LBSYS_OFS(0x76)) = 0;
             ex->idx = 0;
@@ -1973,7 +1987,7 @@ EMW *em;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 25
 void npcPigWALK(em)
 EMW *em;
 {

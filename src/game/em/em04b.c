@@ -3,6 +3,7 @@
  * (em_die00 / em_die01: fall, hagi/part loss timer; em_die_rev: revival or
  * escape), the demo state, em04_main (damage system, quest 0x87 special
  * case) and em04_main_sub (mode dispatch). */
+#include "g_alias.h"
 #include "em04.h"
 
 #ifdef VERSION_MH2
@@ -10,13 +11,21 @@
 #else
 typedef struct QUEST_W {
     u8 _pad00[8];
-    qno_t x08;            /* 0x08 quest number */
+#ifdef MHG_PS2
+    u16 x08;            /* 0x08 quest number (u16 in G) */
+#else
+    qno_t x08;            /* 0x08 quest number (0: free play) */
+#endif
 } QUEST_W;
 
 #endif
 extern QUEST_W quest_w;
 extern GAME_W game_w;
 
+#ifdef MHG_PS2
+void Em_Sleep2_End(EMW *em);
+#endif
+#if !defined(G_PART)
 static void em_dm04(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -39,7 +48,9 @@ static void em_dm04(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_move04(EMW *em) {
     switch (em->x15) {
     case 0: em_dm00_0058CFB0(em); break;
@@ -49,7 +60,9 @@ static void em_move04(EMW *em) {
     case 4: em_dm04(em); break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_die00(EMW *em) {
     FLMAT mat;
     f32 in[3];
@@ -138,7 +151,9 @@ static void em_die00(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_die01(EMW *em) {
     FLMAT mat;
     f32 in[3];
@@ -221,7 +236,9 @@ static void em_die01(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_die_rev(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -271,7 +288,9 @@ static void em_die_rev(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_move05(EMW *em) {
     switch (em->x15) {
     case 0:
@@ -285,7 +304,9 @@ static void em_move05(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_demo00(EMW *em) {
     em->x9E1 = 5;
     em->x40C = 5;
@@ -307,6 +328,7 @@ static void em_demo00(EMW *em) {
         break;
     }
 }
+#endif
 
 #if defined(VERSION_MHG) && !defined(__MWERKS__)
 /* G game 0x5BA840 (written from the asm; agent D, 21 Oct 2026): act 6/1, quest 10028's scene: em_demo00 with G's
@@ -334,6 +356,7 @@ static void em_demo01_g(EMW *em) {
 }
 #endif
 
+#if !defined(G_PART)
 static void em_move06(EMW *em) {
     switch (em->x15) {
     case 0:
@@ -346,10 +369,15 @@ static void em_move06(EMW *em) {
 #endif
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em04_main(EMW *em) {
     u8 dmg[4];
     EM04W *w = (EM04W *)em->ex;
+#ifdef MHG_PS2
+    u16 q;
+#endif
 
     if (w->x0C != 0) {
         w->x0C--;
@@ -395,7 +423,7 @@ void em04_main(EMW *em) {
         break;
     case 10:
         em->x88B = 1;
-        Em_Sleep_End(em);
+        GV(Em_Sleep_End, Em_Sleep2_End)(em);
         if (em->x388 == 2) {
             em_act_set(em, 4, 2);
         } else {
@@ -420,6 +448,22 @@ void em04_main(EMW *em) {
         em_dur_set(em, 0);
         break;
     }
+#ifdef MHG_PS2      /* G: quest numbers 10005 / 10028 (stage 0x45, event 20: act 6, 1) */
+    q = quest_w.x08;
+    if (q == 10005 && em->kind == 5) {
+        if (em->stg != 0x2A || Event_flag_ck(0xF) != 0) {
+            goto normal;
+        }
+        if (game_w.info_stop == 1 && em->mode != 6) {
+            em04_act_set(em, 6, 0, 1);
+        }
+    } else if (q == 10028 && em->kind == 5 && em->stg == 0x45 && Event_flag_ck(20) == 0) {
+        if (game_w.info_stop == 1 && em->mode != 6) {
+            em04_act_set(em, 6, 1, 1);
+        }
+    } else {
+normal:
+#else
 #if defined(VERSION_MHG) && !defined(__MWERKS__)
     /* G game 0x5BAC10 (agent D, 21 Oct 2026): the 0x87 scene is G's 10005; G adds quest 10028's scene (stage 69) */
     if ((u16)quest_w.x08 == 10028 && em->kind == 5 && em->stg == 69 && Event_flag_ck(20) == 0) {
@@ -439,6 +483,7 @@ void em04_main(EMW *em) {
             em04_act_set(em, 6, 0, 1);
         }
     } else {
+#endif
         switch (em->x734) {
         case 3:
             if (em->x839 != 0) {
@@ -454,7 +499,9 @@ void em04_main(EMW *em) {
         em->x6FF = 0;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em04_main_sub(EMW *em) {
     switch (em->mode) {
     case 0: em_move00_0058C350(em); break;
@@ -467,4 +514,5 @@ void em04_main_sub(EMW *em) {
     case 7: em_move04(em); break;
     }
 }
+#endif
 

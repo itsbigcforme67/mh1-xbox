@@ -5,6 +5,7 @@
  * eft12_meat_col/bone_col and turns to face a player who checks it), 4 a
  * thrown egg that falls and breaks (spawning eft14 and Shell09) and 5 a
  * puff of steam. */
+#include "g_alias.h"
 #include "eft.h"
 #ifdef VERSION_MH2
 #define x07 x3E      /* the stage number moved */
@@ -128,7 +129,13 @@ void push_smell(SMOKE *);
 void pull_smell(SMOKE *);
 void se_req2(int, int, int, f32 *, int, int);
 void eft14_set(f32 *, s16, f32);
+#ifdef MHG_PS2
+void Shell09_set(f32 *, int, int, int);     /* G: 4th argument, the bomber skill flag */
+#define SHELL09_SET(p, a, s) Shell09_set(p, a, s, 0)
+#else
 void Shell09_set(f32 *, int, int);
+#define SHELL09_SET(p, a, s) Shell09_set(p, a, s)
+#endif
 
 static void eft12_move(EFTW *ew);
 static void eft12_i(EFTW *ew);
@@ -156,6 +163,7 @@ static void eft12_se_req(EFTW *ew, s16 kind);
 static EFTW *eft12_pull_work(s16 arg);
 void Eft12_set3(f32 *pos, s16 ang, s16 arg, int stg);
 
+#if !defined(G_PART) || G_PART == 1
 static void eft12_move(EFTW *ew) {
     switch (ew->mode) {
     case 0:
@@ -172,7 +180,9 @@ static void eft12_move(EFTW *ew) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 static void eft12_i(EFTW *ew) {
     ew->mode++;
     ew->mode2 = 0;
@@ -184,14 +194,23 @@ static void eft12_i(EFTW *ew) {
     case 1:
         eft12_i01(ew);
         break;
-#if defined(VERSION_MHG) && !defined(__MWERKS__)
-    case 2:             /* G (game 0x56FE70): the spit set down on stage 21 is gone */
+#if defined(VERSION_MHG)
+    case 3:             /* G (game 0x56FE70): the spit set down on stage 21 (arg 2) is gone */
+        eft12_i02(ew);
+        break;
+    case 4:
+        eft12_i03(ew);
+        break;
+    case 5:
+    case 6:
+        eft12_i04(ew);
+        break;
+    case 2:
     default:
         eft12_e(ew);
         break;
 #else
     case 2:
-#endif
     case 3:
         eft12_i02(ew);
         break;
@@ -199,14 +218,14 @@ static void eft12_i(EFTW *ew) {
         eft12_i03(ew);
         break;
     case 5:
-#if defined(VERSION_MHG) && !defined(__MWERKS__)
-    case 6:
-#endif
         eft12_i04(ew);
         break;
+#endif
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 8
 static void eft12_m(EFTW *ew) {
     switch (ew->arg) {
     case 0:
@@ -223,14 +242,16 @@ static void eft12_m(EFTW *ew) {
         eft12_m03(ew);
         break;
     case 5:
-#if defined(VERSION_MHG) && !defined(__MWERKS__)
+#if defined(VERSION_MHG)
     case 6:
 #endif
         eft12_m04(ew);
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 9
 static void eft12_t(PRIM *pr) {
     EFTW *ew = pr->owner;
 
@@ -249,14 +270,16 @@ static void eft12_t(PRIM *pr) {
         eft12_t03(ew, pr);
         break;
     case 5:
-#if defined(VERSION_MHG) && !defined(__MWERKS__)
+#if defined(VERSION_MHG)
     case 6:
 #endif
         eft12_t04(ew, pr);
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void eft12_i00(EFTW *ew) {
     PLW *pl = (PLW *)ew->owner;
 
@@ -278,7 +301,9 @@ static void eft12_i00(EFTW *ew) {
     }
     eft12_m(ew);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void eft12_m00(EFTW *ew) {
     if (ew->timer++ >= 300) {
         ew->mode++;
@@ -290,7 +315,9 @@ static void eft12_m00(EFTW *ew) {
         add_prim(ot1, ew->prim, 0x20, 0);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void eft12_t00(EFTW *ew, PRIM *pr) {
     FLMAT m;
     EFT_MDLW *mw = eft_mdlw[0];
@@ -332,7 +359,9 @@ static void eft12_t00(EFTW *ew, PRIM *pr) {
         clay_attr_reset();
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void eft12_i01(EFTW *ew) {
     EFT12_WORK *w = ew->work;
     EFT12_PIECE *p;
@@ -372,7 +401,9 @@ static void eft12_i01(EFTW *ew) {
     }
     eft12_m(ew);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void eft12_m01(EFTW *ew) {
     f32 cam[3];
     f32 d[3];
@@ -461,7 +492,9 @@ static void eft12_m01(EFTW *ew) {
         }
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void eft12_t01(EFTW *ew, PRIM *pr) {
     FLMAT m;
     FLMAT uv;
@@ -502,11 +535,20 @@ static void eft12_t01(EFTW *ew, PRIM *pr) {
         clay_attr_reset();
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 14
 static void eft12_i02(EFTW *ew) {
     ew->mode2 = 0;
     ew->work14 = 0;
     ew->timer = 0;
+#ifdef VERSION_MHG /* G: no spit set down on stage 21 (arg 2); the prim kind follows prim2 */
+    if (ew->prim2 == 0) {
+        ew->prim_no = get_prim();
+    } else {
+        ew->prim_no = get_prim2();
+    }
+#else
     if (ew->arg == 2) {
         ew->pos[0] = eft12_st21_set_pos[ew->stg][0];
         ew->pos[1] = eft12_st21_set_pos[ew->stg][1];
@@ -517,6 +559,7 @@ static void eft12_i02(EFTW *ew) {
     } else if (ew->arg == 3) {
         ew->prim_no = get_prim2();
     }
+#endif
     if (ew->prim_no != -1) {
         if (ew->prim2 == 0) {
             ew->prim = get_prim_ptr(ew->prim_no);
@@ -531,11 +574,22 @@ static void eft12_i02(EFTW *ew) {
     }
     eft12_m(ew);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 15
 static void eft12_m02(EFTW *ew) {
     EFT12_WORK *w = ew->work;
 
     ew->timer++;
+#ifdef VERSION_MHG /* G: only the spit of arg 3 is left (no arg 2) */
+    if (ew->timer > 5400 || w->smoke.done != 0) {
+        ew->mode++;
+        ew->be_flag = 0;
+        pull_smell(&w->smoke);
+        return;
+    }
+    ew->mode2 = 0;
+#else
     if (ew->arg == 2) {
         ew->mode2 = 1;
     } else {
@@ -547,12 +601,15 @@ static void eft12_m02(EFTW *ew) {
         }
         ew->mode2 = 0;
     }
+#endif
     ew->prim->pos[0] = ew->pos[0];
     ew->prim->pos[1] = ew->pos[1];
     ew->prim->pos[2] = ew->pos[2];
     add_prim(ot1, ew->prim, 0x20, 0);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 16
 static void eft12_t02(EFTW *ew, PRIM *pr) {
     f32 v[3];
     f32 d[3];
@@ -573,6 +630,14 @@ static void eft12_t02(EFTW *ew, PRIM *pr) {
     if (ew->x07 == game_w.stage && mw != 0 && mw->flag != 0) {
         cl = &mw->clay[58];
         flmatMakeTrans(&m, ew->pos[0], ew->pos[1], ew->pos[2]);
+#ifdef VERSION_MHG /* G: only the spit of arg 3, coloured by its kind (stg) */
+        mr = eft12_sp_meat_col[ew->stg][0];
+        mg = eft12_sp_meat_col[ew->stg][1];
+        mb = eft12_sp_meat_col[ew->stg][2];
+        br = eft12_sp_bone_col[ew->stg][0];
+        bg = eft12_sp_bone_col[ew->stg][1];
+        bb = eft12_sp_bone_col[ew->stg][2];
+#else
         switch (ew->arg) {
         case 2:
             mr = eft12_meat_col[ew->mode2][0];
@@ -623,6 +688,7 @@ static void eft12_t02(EFTW *ew, PRIM *pr) {
             bb = eft12_sp_bone_col[ew->stg][2];
             break;
         }
+#endif
         flmatRotY33(&m, DEG2RAD(ANG2DEG(ew->u0A.joint)));
         flSetRenderState(0x1A, (u32)&m);
         flSetRenderState(0x67, -1);
@@ -647,6 +713,7 @@ static void eft12_t02(EFTW *ew, PRIM *pr) {
             clay_attr_set(cl->attr);
             flExecuteClay(cl->handle, 0);
         }
+#ifndef VERSION_MHG
         if (ew->arg == 2) {
             v[0] = -52.0f;
             v[1] = 0.0f;
@@ -665,10 +732,13 @@ static void eft12_t02(EFTW *ew, PRIM *pr) {
                 flExecuteClay(cl->handle, 0);
             }
         }
+#endif
         clay_attr_reset();
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void eft12_egg_pos_calc(f32 *out, FLMAT *m, f32 *v) {
     flvecApplyMat33_2(v, m);
     flmatGetTrans(out, m);
@@ -676,7 +746,9 @@ static void eft12_egg_pos_calc(f32 *out, FLMAT *m, f32 *v) {
     out[1] += v[1];
     out[2] += v[2];
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void eft12_i03(EFTW *ew) {
     ew->mode2 = 0;
     ew->stg = 0;
@@ -695,7 +767,9 @@ static void eft12_i03(EFTW *ew) {
     }
     eft12_m(ew);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 10
 static void eft12_m03(EFTW *ew) {
     EGG *egg = ew->work;
 
@@ -727,7 +801,7 @@ static void eft12_m03(EFTW *ew) {
                 if (ew->x07 == game_w.stage) {
                     eft14_set(ew->prim->pos, 0, 1.0f);
                 }
-                Shell09_set(ew->prim->pos, 0, ew->x07);
+                SHELL09_SET(ew->prim->pos, 0, ew->x07);
                 return;
             }
         }
@@ -743,7 +817,9 @@ static void eft12_m03(EFTW *ew) {
     }
     add_prim(ot1, ew->prim, 0x20, 0);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 static void eft12_t03(EFTW *ew, PRIM *pr) {
     FLMAT m;
     FLMAT uv;
@@ -830,8 +906,10 @@ static void eft12_t03(EFTW *ew, PRIM *pr) {
         clay_attr_reset();
     }
 }
+#endif
 
-#if !defined(VERSION_MHG) || defined(__MWERKS__)    /* MH1; G on the PC after #else */
+#if !defined(G_PART)
+#if !defined(VERSION_MHG)    /* MH1; G after #else */
 static void eft12_i04(EFTW *ew) {
     EFT12_PIECE *p = ew->work;
     s16 i;
@@ -865,27 +943,37 @@ static void eft12_i04(EFTW *ew) {     /* G 0x571830: arg 6 is one puff (no sound
     ew->work14 = 0;
     ew->timer = 0;
     ew->u0A.joint = 0;
-    if (ew->arg != 6) {
+    switch (ew->arg) {
+    case 5:
+    default:
         eft12_se_req(ew, 0);
         n = 6;
-    } else {
+        break;
+    case 6:
         n = 1;
+        break;
     }
     for (i = 0; i < n; i++, p++) {
         p->prim_no = get_prim();
         if (p->prim_no != -1) {
-            p->no = i;
-            if (ew->arg != 6) {
+            switch (ew->arg) {
+            case 5:
+            default:
+                p->no = i;
                 p->lag = -i * 5;
                 p->rot = ran_suu(1);
-            } else {
+                flvecCopy(p->pos, ew->pos);
+                break;
+            case 6:
+                p->no = i;
                 p->lag = 0;
                 p->rot = ran_suu(1);
                 p->drot = ((u16)ran_suu(1) & 0x1FF) - 0x100;
                 p->fade = 0.15f;
                 p->size = (f32)(1.6 + (double)(0.6f * (0.001f * (f32)((u16)ran_suu(1) & 0x3FF))));
+                flvecCopy(p->pos, ew->pos);
+                break;
             }
-            flvecCopy(p->pos, ew->pos);
             p->prim = get_prim_ptr(p->prim_no);
             p->prim->owner = ew;
             p->prim->no = i;
@@ -897,7 +985,9 @@ static void eft12_i04(EFTW *ew) {     /* G 0x571830: arg 6 is one puff (no sound
     eft12_m(ew);
 }
 #endif
+#endif
 
+#if !defined(G_PART)
 #if !defined(VERSION_MHG) || defined(__MWERKS__)    /* MH1; G on the PC after #else */
 static void eft12_m04(EFTW *ew) {
     EFT12_PIECE *p = ew->work;
@@ -1025,7 +1115,9 @@ static void eft12_m04(EFTW *ew) {     /* G 0x571A50: arg 6 lives 60 ticks on key
     }
 }
 #endif
+#endif
 
+#if !defined(G_PART)
 #if !defined(VERSION_MHG) || defined(__MWERKS__)    /* MH1; G on the PC after #else */
 static void eft12_t04(EFTW *ew, PRIM *pr) {
     f32 sc[3];
@@ -1099,7 +1191,9 @@ static void eft12_t04(EFTW *ew, PRIM *pr) {   /* G 0x571ED0: arg 5 coloured by i
     }
 }
 #endif
+#endif
 
+#if !defined(G_PART) || G_PART == 12
 static void eft12_d(EFTW *ew) {
     EFT12_PIECE *p = ew->work;
     s16 n;
@@ -1120,7 +1214,7 @@ static void eft12_d(EFTW *ew) {
     case 5:
         n = 6;
         break;
-#if defined(VERSION_MHG) && !defined(__MWERKS__)
+#ifdef VERSION_MHG
     case 6:
         n = 1;
         break;
@@ -1132,14 +1226,18 @@ static void eft12_d(EFTW *ew) {
         }
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 static void eft12_e(EFTW *ew) {
     if (ew->arg == 3 && ew->x1E == game_w.master) {
         game_w.meat_num--;
     }
     push_eft_work(ew);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 static void eft12_se_req(EFTW *ew, s16 kind) {
     switch (ew->arg) {
     case 5:
@@ -1154,7 +1252,9 @@ static void eft12_se_req(EFTW *ew, s16 kind) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 11
 static EFTW *eft12_pull_work(s16 arg) {
     switch (arg) {
     case 1:
@@ -1162,7 +1262,7 @@ static EFTW *eft12_pull_work(s16 arg) {
     case 3:
     case 4:
     case 5:
-#if defined(VERSION_MHG) && !defined(__MWERKS__)
+#if defined(VERSION_MHG)
     case 6:
 #endif
         return pull_eft_work(1);
@@ -1170,7 +1270,9 @@ static EFTW *eft12_pull_work(s16 arg) {
         return pull_eft_work(0);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 13
 void eft12_set(PLW *pl, s16 arg) {
     FLMAT jm;
     f32 v[3];
@@ -1252,13 +1354,16 @@ void eft12_set(PLW *pl, s16 arg) {
                 flmatRotXYZ33(&egg->mat, rx, ry, rz);
                 flmatMul33_2(&egg->mat, &jm);
                 break;
-#if defined(VERSION_MHG) && !defined(__MWERKS__)
+#if defined(VERSION_MHG)
             case 6:     /* G 0x5726F0: a puff between the hands (joints 14 and 18), 15 up */
                 get_joint_pos(pl, 0xE, ew->pos);
                 get_joint_pos(pl, 0x12, v);
-                ew->pos[0] = 0.5f * (ew->pos[0] + v[0]);
-                ew->pos[1] = 0.5f * (ew->pos[1] + v[1]);
-                ew->pos[2] = 0.5f * (ew->pos[2] + v[2]);
+                ew->pos[0] += v[0];
+                ew->pos[1] += v[1];
+                ew->pos[2] += v[2];
+                ew->pos[0] *= 0.5f;
+                ew->pos[1] *= 0.5f;
+                ew->pos[2] *= 0.5f;
                 ew->pos[1] += 15.0f;
                 break;
 #endif
@@ -1269,7 +1374,9 @@ void eft12_set(PLW *pl, s16 arg) {
         }
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void eft12_set_sh(SHLW *sh, s16 arg, int stg) {
     EFTW *ew;
 
@@ -1290,7 +1397,9 @@ void eft12_set_sh(SHLW *sh, s16 arg, int stg) {
         }
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void Eft12_set3(f32 *pos, s16 ang, s16 arg, int stg) {
     EFTW *ew = eft12_pull_work(arg);
 
@@ -1303,7 +1412,9 @@ void Eft12_set3(f32 *pos, s16 ang, s16 arg, int stg) {
         flvecCopy(ew->pos, pos);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void Eft12_set4(PLW *pl, s16 arg, int stg) {
     f32 v[3];
     EFTW *ew;
@@ -1345,3 +1456,4 @@ void Eft12_set4(PLW *pl, s16 arg, int stg) {
         }
     }
 }
+#endif

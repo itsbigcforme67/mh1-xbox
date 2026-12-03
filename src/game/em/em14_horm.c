@@ -1,6 +1,7 @@
 /* em14_horm - em14_horm_init / em14_horm_main (turn to face a player, as
  * em01_horm.c), em14_suna_ck / em14_sasari_ck, then em15_local_area_move_init (per-stage timers). The
  * real file boundaries in this stretch are unknown. */
+#include "g_alias.h"
 #include "em.h"
 #include "pl.h"
 
@@ -24,6 +25,7 @@ int em_frame_check2(EMW *, int, f32);
 void pl_flag_set(EMW *, u32);
 void pl_flag_clr(EMW *, u32);
 
+#if !defined(G_PART) || G_PART == 1
 void em14_horm_init(EMW *em) {
     EM_HORMW *w = (EM_HORMW *)em->ex;
     PLW *pl;
@@ -41,7 +43,9 @@ void em14_horm_init(EMW *em) {
     World_calc2(pl->stg, p, q);
     em->horm_ang = Em_Calc_angY(em->x754, q);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 int em14_horm_main(EMW *em) {
     EM_HORMW *w = (EM_HORMW *)em->ex;
     u32 a;
@@ -97,9 +101,11 @@ int em14_horm_main(EMW *em) {
     }
     return 0;
 }
+#endif
 
 u8 Em_stg_ck(EMW *);
 
+#if !defined(G_PART) || G_PART == 1
 int em14_suna_ck(EMW *em) {
     if (Em_stg_ck(em) == 0) {
         return 0;
@@ -109,16 +115,17 @@ int em14_suna_ck(EMW *em) {
     }
     return 0;
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 int em14_sasari_ck(EMW *em) {
     EM14_SASW *w = (EM14_SASW *)em->ex;
 
-#if defined(VERSION_MHG) && !defined(__MWERKS__)
-    /* G (game 0x5EE0A0): the subspecies 43 / 44 count as 14 / 26 */
-    if ((em->kind == 14 || em->kind == 43) && w->x1A >= 2) {
+#if defined(VERSION_MHG) /* G (game 0x5EE0A0): the subspecies 43 / 44 count as 14 / 26 */
+    if ((em->kind == 14 || em->kind == 0x2B) && w->x1A >= 2) {
         return 0;
     }
-    if ((em->kind == 26 || em->kind == 44) && w->x1A > 0) {
+    if ((em->kind == 26 || em->kind == 0x2C) && w->x1A > 0) {
         return 0;
     }
 #else
@@ -134,11 +141,14 @@ int em14_sasari_ck(EMW *em) {
     }
     return 0;
 }
+#endif
 
 extern s16 em15_stay_timer_tbl[];
 extern s16 em15_runaway_timer_tbl[];
 
+#if !defined(G_PART)
 void em15_local_area_move_init(EMW *em) {
     em->stay_tm = em15_stay_timer_tbl[em->stg];
     em->runaway_tm = em15_runaway_timer_tbl[em->stg];
 }
+#endif

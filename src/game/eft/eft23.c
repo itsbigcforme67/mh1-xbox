@@ -3,6 +3,7 @@
  * (eft22, found by uki_serch), nibbles and bites (atari), and once a
  * player hooks it (turare) it follows the float until landed. The fish
  * kind comes from weighted per-spot tables (fish_type_set). */
+#include "g_alias.h"
 #include "eft.h"
 #include "game.h"
 #include "pl.h"
@@ -110,6 +111,9 @@ void Eft20_set2(f32, f32 *, int, int);
 static void eft23_move(EFTW *ew);
 static void eft23_i(EFTW *ew);
 static EFTW *uki_serch(EFTW *ew, FISH *w, int mode);
+#ifdef MHG_PS2
+int game_func_00580910(PLW *pl, s8 type);     /* G: does the bait of pl suit fish type type */
+#endif
 static void eft23_toujyou_mv(EFTW *ew, FISH *w);
 static void eft23_normal_mv(EFTW *ew, FISH *w);
 static void eft23_atari_mv(EFTW *ew, FISH *w);
@@ -120,6 +124,7 @@ static void eft23_e(EFTW *ew);
 static void eft23_t(PRIM *pr);
 static s8 fish_type_set(EFTW *ew);
 
+#if !defined(G_PART) || G_PART == 1
 static void eft23_move(EFTW *ew) {
     switch (ew->mode) {
     case 0:
@@ -136,7 +141,9 @@ static void eft23_move(EFTW *ew) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void eft23_i(EFTW *ew) {
     ew->mode++;
     ew->mode2 = 0;
@@ -152,13 +159,26 @@ static void eft23_i(EFTW *ew) {
     }
     eft23_m(ew);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 static EFTW *uki_serch(EFTW *ew, FISH *w, int mode) {
     s32 i;
     EFTW *e;
     u16 a;
 
     for (i = 0, e = eft_work; i < 128; i++, e++) {
+#ifdef MHG_PS2 /* G: the bait must also suit this fish type (game_func_00580910) */
+        if (e->type == 22 && e->arg != 1 && e->mode2 == 2 && e->x07 == 0 &&
+            Pl_master_ck((PLW *)e->owner) == 1 && game_func_00580910((PLW *)e->owner, w->type) &&
+            CalcDistanceXZ(w->home, e->pos) < w->range) {
+            a = Em_Calc_angY(ew->pos, e->pos);
+            if ((u16)(a - w->rot[1] + 0x3000) < 0x6000) {
+                if (mode == 0) {
+                    w->tgt_ang = a;
+                    return e;
+                }
+#else
         if (e->type == 22 && e->arg != 1 && e->mode2 == 2 && e->x07 == 0 &&
             Pl_master_ck((PLW *)e->owner) == 1 && CalcDistanceXZ(w->home, e->pos) < w->range) {
             a = Em_Calc_angY(ew->pos, e->pos);
@@ -167,6 +187,7 @@ static EFTW *uki_serch(EFTW *ew, FISH *w, int mode) {
                     w->tgt_ang = a;
                     return e;
                 }
+#endif
                 if ((w->dist = CalcDistanceXZ(ew->pos, e->pos)) < 30.0f) {
                     e->x07 = 1;
                     return e;
@@ -176,7 +197,9 @@ static EFTW *uki_serch(EFTW *ew, FISH *w, int mode) {
     }
     return 0;
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void eft23_toujyou_mv(EFTW *ew, FISH *w) {
     FISH_DATA *fd = &fish_type_data[w->type];
 
@@ -210,7 +233,9 @@ static void eft23_toujyou_mv(EFTW *ew, FISH *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void eft23_normal_mv(EFTW *ew, FISH *w) {
     f32 v[3];
     f32 out[3];
@@ -257,7 +282,12 @@ static void eft23_normal_mv(EFTW *ew, FISH *w) {
         break;
     }
 }
+#endif
 
+#ifdef MHG_PS2
+s32 Pl_Skill_ck(PLW *, int);
+#endif
+#if !defined(G_PART) || G_PART == 7
 static void eft23_atari_mv(EFTW *ew, FISH *w) {
     f32 v[3];
     f32 out[3];
@@ -281,6 +311,11 @@ static void eft23_atari_mv(EFTW *ew, FISH *w) {
     }
     switch (ew->stg) {
     case 0:
+#ifdef MHG_PS2
+        if (((PLW *)u->owner)->work88A == 0x6F) {
+            w->nibbles = 0;
+        } else
+#endif
         w->nibbles = (u16)ran_suu(1) & 3;
     case 1:
         if (w->nibbles-- <= 0) {
@@ -305,6 +340,11 @@ static void eft23_atari_mv(EFTW *ew, FISH *w) {
         if (--ew->timer <= 0) {
             if (ew->stg == 5) {
                 ((PLW *)u->owner)->x881 = kuituki_time_tbl[(u16)ran_suu(1) & 3];
+#ifdef MHG_PS2
+                if (Pl_Skill_ck((PLW *)u->owner, 0x66) == 1) {
+                    ((PLW *)u->owner)->x881 *= 2;
+                }
+#endif
                 w->bite_time = kuituki_time_tbl[(u16)ran_suu(1) & 3];
                 if (((u16)ran_suu(1) & 3) == 0) {
                     ((PLW *)u->owner)->x8EA = 0;
@@ -370,7 +410,9 @@ static void eft23_atari_mv(EFTW *ew, FISH *w) {
     }
     em09_dir_calc(&w->rot[1], &w->tgt_ang, 0x100);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void eft23_turare_mv(EFTW *ew, FISH *w) {
     EFTW *u = w->uki;
 
@@ -404,7 +446,9 @@ static void eft23_turare_mv(EFTW *ew, FISH *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void eft23_m(EFTW *ew) {
     f32 d[3];
     FISH *w = ew->work;
@@ -438,16 +482,22 @@ static void eft23_m(EFTW *ew) {
     ew->prim->pos[2] = ew->pos[2];
     add_prim(ot1, ew->prim, 0x20, 0);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void eft23_d(EFTW *ew) {
     ew->mode++;
     release_prim(ew->prim_no);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void eft23_e(EFTW *ew) {
     push_eft_work(ew);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void eft23_t(PRIM *pr) {
     FLMAT m;
     EFTW *ew = pr->owner;
@@ -499,17 +549,23 @@ static void eft23_t(PRIM *pr) {
         clay_attr_reset();
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 static s8 fish_type_set(EFTW *ew) {
     FISH_CHANCE *p;
     u16 total = 0;
     u16 r;
 
 #ifdef VERSION_MHG    /* G (game.bin 0x581C90): 14 lists per set; the second set when mission header byte 0x42 is 1 or 2 */
-    if (quest_w.x64[0x42] == 2 || quest_w.x64[0x42] == 1) {
+    switch (quest_w.x64[0x42]) {
+    case 1:
+    case 2:
         p = fish_type_tbl[14 + ew->arg];
-    } else {
+        break;
+    default:
         p = fish_type_tbl[ew->arg];
+        break;
     }
 #else
     if (quest_w.x14E > 0) {
@@ -525,10 +581,14 @@ static s8 fish_type_set(EFTW *ew) {
     r = (u16)ran_suu(0) % total;
     total = 0;
 #ifdef VERSION_MHG    /* G (game.bin 0x581C90): 14 lists per set; the second set when mission header byte 0x42 is 1 or 2 */
-    if (quest_w.x64[0x42] == 2 || quest_w.x64[0x42] == 1) {
+    switch (quest_w.x64[0x42]) {
+    case 1:
+    case 2:
         p = fish_type_tbl[14 + ew->arg];
-    } else {
+        break;
+    default:
         p = fish_type_tbl[ew->arg];
+        break;
     }
 #else
     if (quest_w.x14E > 0) {
@@ -546,7 +606,9 @@ static s8 fish_type_set(EFTW *ew) {
     }
     return 0;
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 void Eft23_set(int arg, f32 *pos) {
     EFTW *ew = pull_eft_work(1);
     FISH *w;
@@ -563,6 +625,7 @@ void Eft23_set(int arg, f32 *pos) {
         w->range = *pos;
     }
 }
+#endif
 
 /* Fish spot: centre, range, fish type (negative ends the list) and how
  * many fish of that type to spawn. */
@@ -576,6 +639,7 @@ typedef struct FISH_SPOT {
 extern FISH_SPOT *Fish_hani_tbl[];
 
 /* Spawns every fish of a stage's spot table (stage argument). */
+#if !defined(G_PART) || G_PART == 4
 void Fish_set(int stage) {
     FISH_SPOT *sp = Fish_hani_tbl[stage];
     int n;
@@ -594,3 +658,4 @@ void Fish_set(int stage) {
         }
     }
 }
+#endif

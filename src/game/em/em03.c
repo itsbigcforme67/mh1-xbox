@@ -4,6 +4,7 @@
  * split (em_act00, em_move00...). em33.c is the same code for monster 33.
  * Field meanings are mostly guesses. Every function matches. */
 int Event_flag_ck(int);
+#include "g_alias.h"
 #include "em.h"
 #include "game.h"
 #include "fl.h"
@@ -17,6 +18,9 @@ typedef struct EM03W {
     s32 spd[3];         /* 0x08 speed handed to speed_add_g ([1] = angle) */
     f32 x14;            /* 0x14 time left (counted down by the motion step) */
     u8 x18;             /* 0x18 non-zero: turn toward the target */
+#ifdef MHG_PS2
+    u8 x19;             /* 0x19 G: 1 when the monster started angry (x95B) */
+#endif
 } EM03W;
 
 #ifdef VERSION_MH2
@@ -24,7 +28,11 @@ typedef struct EM03W {
 #else
 typedef struct QUEST_W {
     u8 _pad00[8];
+#ifdef MHG_PS2
+    u16 x08;            /* 0x08 quest number (u16 in G) */
+#else
     qno_t x08;            /* 0x08 quest number (0: free play) */
+#endif
 } QUEST_W;
 
 #endif
@@ -89,7 +97,24 @@ void Quest_enemy_escape(EMW *);
 void em03_init(EMW *);
 void em_mahi_eff_set(EMW *, int);
 
+#ifdef MHG_PS2
+void game_func_005B6A30(EMW *em);
+void em03_dmg02_g(EMW *em, EM03W *w, int kind);
+#ifdef MHG_PS2
+void game_func_00549FE0(EMW *em, int no, int a, int b);
+int game_func_005499A0(EMW *em, s16 no);
+void sub_main_func_004E92D0(EMW *em);
+int Event_flag_ck(int);
+void em16_act_set(EMW *em, int kind, u16 no, u16 arg);
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 11
 void em03_init(EMW *em) {
+#ifdef MHG_PS2
+    EM03W *w = (EM03W *)em->ex;
+#endif
+
     if (quest_w.x08 == 0) {
         switch (game_w.stage) {
         case 0xF:
@@ -130,6 +155,32 @@ void em03_init(EMW *em) {
         } else {
             em->x11 = em->type;
         }
+#ifdef MHG_PS2      /* G: hit points from the vital table, size scale, init-time char set */
+        em->x792 = em->x302 = game_func_005499A0(em, 0);
+        if (em->x11 != 0) {
+            em->x792 = em->x302 = game_func_005499A0(em, 1);
+            em->scale[0] *= 0.85f;
+            em->scale[1] *= 0.85f;
+            em->scale[2] *= 0.85f;
+        }
+        em->base_scale = em->scale[0];
+    }
+    sub_main_func_004E92D0(em);
+    game_func_00549FE0(em, 1, 0, 0);
+    if (em->x11 != 0) {
+        em_char_set2(em, 0x4B1, 0, 0, 1);
+    }
+    em_dur_init(em);
+    em_act_set(em, 0, 1);
+    switch (em->x95B) {
+    case 1:
+        w->x19 = 1;
+        break;
+    default:
+        w->x19 = 0;
+        break;
+    }
+#else
         em->x792 = em->x302 = em_hp_vital_set(em, 0x30);
         if (em->x11 != 0) {
             em->x792 = em->x302 = em_hp_vital_set(em, 0x30);
@@ -141,11 +192,17 @@ void em03_init(EMW *em) {
     em03_char_set(em, 1, 0, 0);
     em_dur_init(em);
     em_act_set(em, 0, 1);
+#endif
 }
+#endif
 
 #define EM03_HAGI0(em) ((em)->hagi[0].hp)
 
+#if !defined(G_PART) || G_PART == 12
 void em03_main(EMW *em) {
+#ifdef MHG_PS2
+    EM03W *w = (EM03W *)em->ex;
+#endif
     u8 dmg[4];
     u8 b = 0;
     u8 c = 0;
@@ -210,8 +267,10 @@ void em03_main(EMW *em) {
         em03_act_set(em, 0, 8, 2);
         break;
     case 10:
+#ifndef MHG_PS2     /* G: no wake-up here */
         em->x88B = 1;
         Em_Sleep_End(em);
+#endif
         em03_act_set(em, 4, 2, 2);
         break;
     case 12:
@@ -247,6 +306,27 @@ void em03_main(EMW *em) {
         em_cmd_reset(em);
         em->x839 = 1;
     }
+#ifdef MHG_PS2      /* G: quest 10008 on stage 0x26, before event 0x15: scripted acts */
+    switch (quest_w.x08) {
+    case 10008:
+        if (em->stg == 0x26 && !Event_flag_ck(0x15)) {
+            if (game_w.info_stop == 1 && em->mode != 6) {
+                if (w->x19 == 0) {
+                    em16_act_set(em, 6, 2, 0);
+                } else {
+                    em16_act_set(em, 6, 1, 0);
+                }
+            }
+            break;
+        }
+    default:
+        if (em->x839 != 0) {
+            em_cmd_ck(em);
+            em->x839 = 0;
+        }
+        break;
+    }
+#else
 #if defined(VERSION_MHG) && !defined(__MWERKS__)
     /* G (game 0x5B3FA0, written from the asm; agent D, 21 Oct 2026): its scene in quest 10008 (G calls the act set at
      * game 0x612FC0, which is MH1's em16_act_set unchanged) */
@@ -260,16 +340,21 @@ void em03_main(EMW *em) {
         em_cmd_ck(em);
         em->x839 = 0;
     }
+#endif
     em03_move_sub(em);
     if (em->x6FF != 0) {
         em03_move_sub(em);
         em->x6FF = 0;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act00(EMW *em, EM03W *w) {
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act01(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -284,7 +369,9 @@ static void em_act01(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act02(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -299,7 +386,9 @@ static void em_act02(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act03(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -314,7 +403,9 @@ static void em_act03(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act04(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -329,7 +420,9 @@ static void em_act04(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act05(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -344,7 +437,9 @@ static void em_act05(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act06(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -359,7 +454,9 @@ static void em_act06(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act07(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -379,7 +476,9 @@ static void em_act07(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act08(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -402,7 +501,9 @@ static void em_act08(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act09(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -419,7 +520,9 @@ static void em_act09(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act10(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -436,7 +539,9 @@ static void em_act10(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_act11(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -451,7 +556,9 @@ static void em_act11(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 static void em_move00_00588180(EMW *em, EM03W *w) {
     em->mode_old = em->mode;
     em->x15_old = em->x15;
@@ -470,7 +577,9 @@ static void em_move00_00588180(EMW *em, EM03W *w) {
     case 11: em_act11(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_mv00(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -487,6 +596,7 @@ static void em_mv00(EMW *em) {
     }
     cpRotMatrix(em->ang, em->mat);
 }
+#endif
 
 /* Turn toward the target by at most 0x40 per frame. */
 #define EM03_TURN(em) \
@@ -506,6 +616,7 @@ static void em_mv00(EMW *em) {
         } \
     } while (0)
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mv01_00588350(EMW *em, EM03W *w) {
     f32 mv[4];
 
@@ -527,7 +638,9 @@ static void em_mv01_00588350(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mv02_00588480(EMW *em, EM03W *w, int mode) {
     f32 mv[4];
 
@@ -555,7 +668,9 @@ static void em_mv02_00588480(EMW *em, EM03W *w, int mode) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 static void em_mv03_005885F0(EMW *em, EM03W *w, int mode) {
     f32 mv[4];
 
@@ -583,7 +698,9 @@ static void em_mv03_005885F0(EMW *em, EM03W *w, int mode) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_mv04(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -604,7 +721,9 @@ static void em_mv04(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_mv05(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -625,7 +744,9 @@ static void em_mv05(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_mv06(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -649,7 +770,9 @@ static void em_mv06(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_mv07(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -673,7 +796,9 @@ static void em_mv07(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_mv08(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -688,7 +813,9 @@ static void em_mv08(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_mv11(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -721,7 +848,9 @@ static void em_mv11(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_mv12(EMW *em) {
     s32 spd;
     f32 fr;
@@ -777,7 +906,9 @@ static void em_mv12(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_mv13(EMW *em, EM03W *w) {
     u8 f = 0;
 
@@ -827,7 +958,9 @@ static void em_mv13(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_move01_00589040(EMW *em, EM03W *w) {
     em->mode_old = em->mode;
     em->x15_old = em->x15;
@@ -848,7 +981,9 @@ static void em_move01_00589040(EMW *em, EM03W *w) {
     case 13: em_mv13(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 static void em_atk00_00589170(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -867,7 +1002,9 @@ static void em_atk00_00589170(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_atk01(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -888,7 +1025,9 @@ static void em_atk01(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_atk02(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -909,7 +1048,9 @@ static void em_atk02(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_atk03(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -928,7 +1069,9 @@ static void em_atk03(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_atk04(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -947,7 +1090,9 @@ static void em_atk04(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_atk05(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -966,7 +1111,9 @@ static void em_atk05(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_atk06(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -985,7 +1132,9 @@ static void em_atk06(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_atk07(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -1004,7 +1153,9 @@ static void em_atk07(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_atk08(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -1023,7 +1174,9 @@ static void em_atk08(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 static void em_move03_00589910(EMW *em, EM03W *w) {
     em->mode_old = em->mode;
     em->x15_old = em->x15;
@@ -1039,7 +1192,9 @@ static void em_move03_00589910(EMW *em, EM03W *w) {
     case 8: em_atk08(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_dmg00(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -1055,7 +1210,9 @@ static void em_dmg00(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_dmg01(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -1071,7 +1228,9 @@ static void em_dmg01(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_dmg02(EMW *em, EM03W *w) {
     switch (em->x05) {
     case 0:
@@ -1115,7 +1274,9 @@ static void em_dmg02(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_dmg03(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -1134,7 +1295,9 @@ static void em_dmg03(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_dmg04(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -1156,17 +1319,28 @@ static void em_dmg04(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 10
 static void em_move04_00589E00(EMW *em, EM03W *w) {
     switch (em->x15) {
     case 0: em_dmg00(em); break;
     case 1: em_dmg01(em); break;
+#ifdef MHG_PS2
+    case 2: em03_dmg02_g(em, w, 0); break;
+#else
     case 2: em_dmg02(em, w); break;
+#endif
     case 3: em_dmg03(em); break;
     case 4: em_dmg04(em); break;
+#ifdef MHG_PS2
+    case 5: em03_dmg02_g(em, w, 1); break;     /* G: em_dmg02 takes a kind */
+#endif
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 13
 static void em_die00_00589EA0(EMW *em, EM03W *w) {
     em->x40C = 10;
     em->x40E = 10;
@@ -1175,6 +1349,9 @@ static void em_die00_00589EA0(EMW *em, EM03W *w) {
     case 0:
         em->x05++;
         em03_char_set(em, 62, 0, 0);
+#ifdef MHG_PS2      /* G: fall facing away from the hit */
+        em->ang[1] = (u16)em->dm_ang + 0x8000;
+#endif
         em->act_spd = 1.0f;
         em_rate_clear(em);
         em->rate_x = 0.0f;
@@ -1226,7 +1403,9 @@ static void em_die00_00589EA0(EMW *em, EM03W *w) {
         em->pos[1] = em->x5AC;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 static void em_die04_0058A0E0(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -1241,7 +1420,9 @@ static void em_die04_0058A0E0(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 static void em_die05_0058A160(EMW *em) {
     em->x40C = 5;
     switch (em->x05) {
@@ -1260,7 +1441,9 @@ static void em_die05_0058A160(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 static void em_move05_0058A210(EMW *em, EM03W *w) {
     switch (em->x15) {
     case 0: em_die00_00589EA0(em, w); break;
@@ -1268,7 +1451,9 @@ static void em_move05_0058A210(EMW *em, EM03W *w) {
     case 5: em_die05_0058A160(em); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 static void em_demo00_0058A280(EMW *em) {
     switch (em->x05) {
     case 0:
@@ -1284,7 +1469,9 @@ static void em_demo00_0058A280(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 static void em_move06_0058A310(EMW *em) {
     switch (em->x15) {
     case 0:
@@ -1292,7 +1479,9 @@ static void em_move06_0058A310(EMW *em) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 9
 void em03_move_sub(EMW *em) {
     EM03W *w = (EM03W *)em->ex;
 
@@ -1303,13 +1492,15 @@ void em03_move_sub(EMW *em) {
     case 3: em_move03_00589910(em, w); break;
     case 4: em_move04_00589E00(em, w); break;
     case 5: em_move05_0058A210(em, w); break;
-    case 6: em_move06_0058A310(em); break;
-    case 7: em_move06_0058A310(em); break;
+    case 6: GV(em_move06_0058A310, game_func_005B6A30)(em); break;
+    case 7: GV(em_move06_0058A310, game_func_005B6A30)(em); break;
     }
 }
+#endif
 
 /* Sets the monster's next action: first the distance / time it moves for
  * (from the target), then the generic em_act_set2. */
+#if !defined(G_PART) || G_PART == 6
 void em03_act_set(EMW *em, int kind, u16 no, u16 arg) {
     EM03W *w = (EM03W *)em->ex;
     f32 v;
@@ -1394,7 +1585,9 @@ void em03_act_set(EMW *em, int kind, u16 no, u16 arg) {
     em->act_spd = 1.0f;
     em_act_set2(em, kind, no, arg);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em03_to_normal(EMW *em) {
     em->act_spd = 1.0f;
     em->x388 = 0;
@@ -1402,7 +1595,9 @@ void em03_to_normal(EMW *em) {
     em->x839 = 1;
     em03_act_set(em, 0, 1, 0);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em03_char_set(EMW *em, int no, int a, int b) {
     int n;
 
@@ -1423,32 +1618,44 @@ void em03_char_set(EMW *em, int no, int a, int b) {
         }
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 void em03_local_init(void) {
 }
+#endif
 
+#if !defined(G_PART)
 void dummy_em_prog_0058A8D0(void) {
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 static void sound_call_sub_0058A8E0(EMW *em, int se, int idx) {
     f32 pos[3];
 
     flmatGetTrans(pos, (u8 *)em->mdl->bone + idx * 400);
     Em_se_req2(em, se, 0, pos, 6, 0);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 static void sound_call_0058A950(EMW *em, int frame, int se, int idx) {
     if (em_frame_check(em, 0, (f32)frame)) {
         sound_call_sub_0058A8E0(em, se, idx);
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 static void move_default_0058A9B0(EMW *em) {
 }
+#endif
 
 /* Sound and effect script per animation (sound_call_0058A950(em, frame, se, joint)
  * plays a sound at the joint's position once the animation reaches the
  * frame; Eft13_set_em_scl and shell02_set spawn effects). */
+#if !defined(G_PART) || G_PART == 14
 static void ef_move_sub_0058A9C0(EMW *em, EM03W *w) {
     f32 v[3];
 
@@ -1518,8 +1725,13 @@ static void ef_move_sub_0058A9C0(EMW *em, EM03W *w) {
     case 0x3F4:
     case 0x3F5:
         sound_call_0058A950(em, 12, 1, 0);
+#ifdef MHG_PS2
+        sound_call_0058A950(em, 32, 19, 0);
+        sound_call_0058A950(em, 36, 19, 0);
+#else
         sound_call_0058A950(em, 10, 19, 0);
         sound_call_0058A950(em, 14, 19, 0);
+#endif
         if (w->anim == 0x3F7) {
             if (em_frame_check(em, 0, 12.0f)) {
                 Eft13_set_em_scl(em, 21, 0.9f, 3);
@@ -1634,7 +1846,12 @@ static void ef_move_sub_0058A9C0(EMW *em, EM03W *w) {
         sound_call_0058A950(em, 34, 0, 0);
         break;
     case 0x426:
+#ifdef MHG_PS2
+        sound_call_0058A950(em, 4, 1, 23);
+        sound_call_0058A950(em, 4, 5, 0);
+#else
         sound_call_0058A950(em, 4, 12, 23);
+#endif
         break;
     case 0x427:
         sound_call_0058A950(em, 4, 6, 0);
@@ -1680,7 +1897,9 @@ static void ef_move_sub_0058A9C0(EMW *em, EM03W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 8
 void em03_effect_move(EMW *em) {
     EM03W *w = (EM03W *)em->ex;
 
@@ -1693,3 +1912,4 @@ void em03_effect_move(EMW *em) {
         break;
     }
 }
+#endif

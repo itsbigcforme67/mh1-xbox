@@ -1,5 +1,6 @@
 /* em02_ai, run 2: em_fly00_005803B0 .. em02_main_sub (game.bin 0x005803B0-0x00583928). Matching functions of em02_ai_nm.c (that file holds the
  * whole code including the near-matches); see it for the description. */
+#include "g_alias.h"
 #include "em.h"
 #include "game.h"
 #include "fl.h"
@@ -278,6 +279,16 @@ void flmatGetTrans(f32 *, void *);
         ty[i] = 0xFF; \
     } while (0)
 
+#ifdef MHG_PS2
+void game_func_005AF150(EMW *em, EM02W *w);
+void game_func_005AC150(EMW *em, EM02W *w);
+void game_func_005AC580(EMW *em, EM02W *w, int kind);
+void game_func_005ACFB0(EMW *em, EM02W *w);
+void game_func_005AD140(EMW *em, EM02W *w);
+void game_func_005AD470(EMW *em, EM02W *w, int kind);
+#endif
+
+#if !defined(G_PART) || G_PART == 1
 void em_fly00_005803B0(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -303,7 +314,9 @@ void em_fly00_005803B0(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_fly01_005804B0(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -355,7 +368,9 @@ void em_fly01_005804B0(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_fly02_00580680(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -394,7 +409,9 @@ void em_fly02_00580680(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_fly03_00580800(EMW *em, EM02W *w) {
     int t;
 
@@ -422,7 +439,9 @@ void em_fly03_00580800(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_fly04_00580900(EMW *em, EM02W *w) {
     f32 d;
 
@@ -454,7 +473,9 @@ void em_fly04_00580900(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_fly05_00580A50(EMW *em, EM02W *w) {
     f32 v[4]; /* never filled: the original passes this uninitialized local (Capcom bug) */
 
@@ -483,7 +504,9 @@ void em_fly05_00580A50(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_fly06_00580B80(EMW *em, EM02W *w) {
     f32 d;
 
@@ -515,7 +538,9 @@ void em_fly06_00580B80(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_fly07_00580CD0(EMW *em, EM02W *w) {
     f32 v[4]; /* never filled (see fly05) */
 
@@ -544,7 +569,9 @@ void em_fly07_00580CD0(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_fly08_00580E00(EMW *em, EM02W *w) {
     f32 v[4]; /* never filled (see fly05) */
 
@@ -571,7 +598,9 @@ void em_fly08_00580E00(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_fly09_00580F10(EMW *em, EM02W *w) {
     f32 d;
 
@@ -603,7 +632,9 @@ void em_fly09_00580F10(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 1
 void em_fly10_00581040(EMW *em, EM02W *w) {
     f32 d;
 
@@ -638,11 +669,17 @@ void em_fly10_00581040(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 ATK_SIMPLE(em_atk00_005811C0, 0x12)
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 ATK_SIMPLE(em_atk01_00581240, 0x13)
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_atk02_005812C0(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -664,7 +701,9 @@ void em_atk02_005812C0(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 2
 void em_atk03_005813A0(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -686,10 +725,14 @@ void em_atk03_005813A0(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART)
 ATK_SIMPLE(em_atk04_00581480, 0xF)
+#endif
 
 /* Shared by actions 5, 10 and 11: mode 0/1/2 picks the shell angle (move03 passes it as a third argument). */
+#if !defined(G_PART) || G_PART == 3
 void em_atk05_00581500(EMW *em, EM02W *w, int mode) {
     switch (em->x05) {
     case 0:
@@ -741,7 +784,9 @@ void em_atk05_00581500(EMW *em, EM02W *w, int mode) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em_atk06_00581770(EMW *em, EM02W *w) {
     f32 v[4];
 
@@ -779,7 +824,9 @@ void em_atk06_00581770(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em_atk07_00581930(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -811,7 +858,9 @@ void em_atk07_00581930(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em_atk08_00581A90(EMW *em, EM02W *w) {
     em->x8BB = 5;
     switch (em->x05) {
@@ -835,7 +884,9 @@ void em_atk08_00581A90(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 3
 void em_atk09_00581B50(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -887,11 +938,17 @@ void em_atk09_00581B50(EMW *em, EM02W *w) {
     }
     FLY_FLOOR(em);
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 DMG_SIMPLE(em_dmg00_00581DC0, 0x14)
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 DMG_SIMPLE(em_dmg01_00581E50, 0x15)
+#endif
 
+#if !defined(G_PART) || G_PART == 4
 void em_dmg02_00581EE0(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -912,7 +969,9 @@ void em_dmg02_00581EE0(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 10
 void em_dmg03_00581FA0(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -939,7 +998,7 @@ void em_dmg03_00581FA0(EMW *em, EM02W *w) {
     case 2:
         if (em->x194 == 0) {
             em->x05++;
-            em_char_set(em, 8, 0, 0);
+            em_char_set(em, 8, GV(0, 4), 0);
         }
         break;
     case 3:
@@ -950,7 +1009,9 @@ void em_dmg03_00581FA0(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 void em_dmg04_00582100(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -984,7 +1045,9 @@ void em_dmg04_00582100(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 void em_dmg05_00582220(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -1016,7 +1079,9 @@ void em_dmg05_00582220(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 void em_dmg06_00582350(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -1037,7 +1102,9 @@ void em_dmg06_00582350(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 void em_dmg07_00582410(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -1055,7 +1122,9 @@ void em_dmg07_00582410(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 void em_dmg08_005824A0(EMW *em, EM02W *w) {
     switch (em->x05) {
     case 0:
@@ -1094,7 +1163,9 @@ void em_dmg08_005824A0(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 void em_die00_00582600(EMW *em, EM02W *w) {
     em->x40E = 5;
     em->x888 = 0;
@@ -1136,7 +1207,9 @@ void em_die00_00582600(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 5
 void em_die01_00582760(EMW *em, EM02W *w) {
     em->x40E = 5;
     Em_Mode_Chg(em, 0, 0);
@@ -1179,7 +1252,9 @@ void em_die01_00582760(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 9
 void em_die02_005828E0(EMW *em, EM02W *w) {
     em->x40E = 5;
     Em_Mode_Chg(em, 0, 0);
@@ -1205,7 +1280,7 @@ void em_die02_005828E0(EMW *em, EM02W *w) {
         }
         break;
     case 2:
-        if (em_frame_check(em, 134.0f, 0)) {
+        if (em_frame_check(em, GV(134.0f, 100.0f), 0)) {
             em->x05++;
             em->act_spd = 0.0f;
             em->work08 = 0;
@@ -1245,7 +1320,9 @@ void em_die02_005828E0(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_move00_00582B40(EMW *em, EM02W *w) {
     switch (em->x15) {
     case 0: em_act00_0057FA50(em, w); break;
@@ -1257,14 +1334,18 @@ void em_move00_00582B40(EMW *em, EM02W *w) {
     case 6: em_act06_0057FEC0(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 6
 void em_move01_00582BF0(EMW *em, EM02W *w) {
     switch (em->x15) {
     case 0: em_mv00_0057FF80(em, w); break;
     case 1: em_mv01_005800C0(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 11
 void em_move02_00582C40(EMW *em, EM02W *w) {
     switch (em->x15) {
     case 0: em_fly00_005803B0(em, w); break;
@@ -1278,16 +1359,25 @@ void em_move02_00582C40(EMW *em, EM02W *w) {
     case 8: em_fly08_00580E00(em, w); break;
     case 9: em_fly09_00580F10(em, w); break;
     case 10: em_fly10_00581040(em, w); break;
+#ifdef MHG_PS2
+    case 11: game_func_005AC150(em, w); break;
+#endif
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 12
 void em_move03_00582D30(EMW *em, EM02W *w) {
     switch (em->x15) {
     case 0: em_atk00_005811C0(em, w); break;
     case 1: em_atk01_00581240(em, w); break;
     case 2: em_atk02_005812C0(em, w); break;
     case 3: em_atk03_005813A0(em, w); break;
+#ifdef MHG_PS2
+    case 4: game_func_005AC580(em, w, 0); break;     /* G: em_atk04 takes a kind (0-4) */
+#else
     case 4: em_atk04_00581480(em, w); break;
+#endif
     case 5: em_atk05_00581500(em, w, 0); break;
     case 6: em_atk06_00581770(em, w); break;
     case 7: em_atk07_00581930(em, w); break;
@@ -1295,9 +1385,20 @@ void em_move03_00582D30(EMW *em, EM02W *w) {
     case 9: em_atk09_00581B50(em, w); break;
     case 10: em_atk05_00581500(em, w, 1); break;
     case 11: em_atk05_00581500(em, w, 2); break;
+#ifdef MHG_PS2
+    case 12: game_func_005ACFB0(em, w); break;
+    case 13: game_func_005AD140(em, w); break;
+    case 14: game_func_005AC580(em, w, 1); break;
+    case 15: game_func_005AC580(em, w, 2); break;
+    case 16: game_func_005AC580(em, w, 3); break;
+    case 17: game_func_005AC580(em, w, 4); break;
+    case 18: game_func_005AD470(em, w, 4); break;
+#endif
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 void em_move04_00582E30(EMW *em, EM02W *w) {
     switch (em->x15) {
     case 0: em_dmg00_00581DC0(em, w); break;
@@ -1311,7 +1412,9 @@ void em_move04_00582E30(EMW *em, EM02W *w) {
     case 8: em_dmg08_005824A0(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 void em_move05_00582F00(EMW *em, EM02W *w) {
     switch (em->x15) {
     case 0: em_die00_00582600(em, w); break;
@@ -1319,7 +1422,9 @@ void em_move05_00582F00(EMW *em, EM02W *w) {
     case 2: em_die02_005828E0(em, w); break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 void em_demo00_00582F70(EMW *em, EM02W *w) {
     em->x9E1 = 5;
     em->x40C = 5;
@@ -1367,7 +1472,9 @@ void em_demo00_00582F70(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 void em_demo01_00583120(EMW *em, EM02W *w) {
     em->x9E1 = 5;
     em->x40C = 5;
@@ -1500,7 +1607,9 @@ void em_demo01_00583120(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 7
 void em_demo02_00583610(EMW *em, EM02W *w) {
     em->x9E1 = 5;
     em->x40C = 5;
@@ -1537,16 +1646,23 @@ void em_demo02_00583610(EMW *em, EM02W *w) {
         break;
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 13
 void em_move06_005837B0(EMW *em, EM02W *w) {
     em->act_spd = 1.0f;
     switch (em->x15) {
     case 0: em_demo00_00582F70(em, w); break;
     case 1: em_demo01_00583120(em, w); break;
     case 2: em_demo02_00583610(em, w); break;
+#ifdef MHG_PS2
+    case 3: game_func_005AF150(em, w); break;
+#endif
     }
 }
+#endif
 
+#if !defined(G_PART) || G_PART == 8
 void em02_main_sub(EMW *em, EM02W *w) {
     em->mode_old = em->mode;
     em->x15_old = em->x15;
@@ -1564,3 +1680,4 @@ void em02_main_sub(EMW *em, EM02W *w) {
         em_dur_set(em, 0);
     }
 }
+#endif

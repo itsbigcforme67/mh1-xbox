@@ -11,6 +11,9 @@ extern u8 D_6EAEBC[];       /* lb_sys + LBM(0x6C) (the PS2 MH1 main module only 
 #include "menu.h"
 #include "em.h"
 #include "pl.h"
+#ifdef MHG_PS2
+extern char gstr_002B17B0[];   /* G main: "%-8.8s" */
+#endif
 
 extern u8 Psw[];
 extern u8 enemy_icon_tbl[];
@@ -104,9 +107,38 @@ int g_map_whole(PLW *pl) {
 }
 #endif
 
-#if !defined(G_PART)
-int enemy_mark_chk(PLW *pl, EMW *em) {
+#ifdef MHG_PS2
+/* G (main 0x119330): takes the monster only; for a marked kind the answer is the pit byte 0x96 (bit 0 set when
+ * em+0x56A is set), 0 when that is 2. G's WyvernAreaMove uses its own check, so only the PS2 build takes this. */
+#define EMC_PARAMS EMW *em
+#else
+#define EMC_PARAMS PLW *pl, EMW *em
+#endif
+#if !defined(G_PART) || G_PART == 4
+int enemy_mark_chk(EMC_PARAMS) {
     u8 c;
+#ifdef MHG_PS2
+    int r;
+
+    if (em->be_flag == 0) {
+        return 0;
+    }
+    c = enemy_icon_tbl[em->kind];
+    if (c == 0xFF || (c & 0xC0) == 0x80) {
+        if (em->x56A != 0) {
+            return 1;
+        }
+        return 0;
+    }
+    r = ((u8 *)lpPit)[0x96];
+    if (em->x56A != 0) {
+        r = (u8)(r | 1);
+    }
+    if ((u8)r == 2) {
+        return 0;
+    }
+    return r;
+#else
 
 #if defined(VERSION_MHG) && !defined(VERSION_MH2)
     /* G enemy_mark_chk (main 0x119330) takes only the monster: small monsters by paint only, the others by the
@@ -144,6 +176,7 @@ int enemy_mark_chk(PLW *pl, EMW *em) {
         return 1;
     }
     return Pl_Skill_ck(pl, 0x29);
+#endif
 }
 #endif
 
@@ -179,7 +212,7 @@ void player_name_print(char *name) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 3
 void player_name_id_print(PLW *pl) {
     char *name = (char *)pl + 0x8D4;
 
@@ -190,6 +223,10 @@ void player_name_id_print(PLW *pl) {
             name = (char *)func_5B4D30(*(u16 *)((u8 *)pl + 0xC));
         }
     }
+#ifdef MHG_PS2
+    font_print(gstr_002B17B0, name);    /* G: "%-8.8s" */
+#else
     player_name_print(name);
+#endif
 }
 #endif

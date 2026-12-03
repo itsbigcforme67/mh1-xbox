@@ -1,3 +1,5 @@
+/* G: several cnlbs wrappers call the G function whose map name is a neighbour's (the names of the cnLBS_Read_* / Piece*
+ * requests in config/mhg/symbols/lobby.txt look shifted); GV() names the G symbol at the address G calls. */
 /* cnlbs, run 1: _cnet_RecvFromLbs_NoticeMailMessage .. _cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60 (lobby.bin 0x005A2A20-0x005A6EC4): the matching functions of cnlbs_nm.c. */
 #include "lbnet_proto.h"
 #ifdef MHG_NET
@@ -19,12 +21,12 @@ void _cnet_RecvFromLbs_NoticeMailMessage(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 94
 int cnLBS_SendMessage(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = __cnet_SendReq_SendMail(arg0, arg1);
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_SendMail, __cnet_SendReq_RoomSetExplain)(arg0, arg1);
         return slot;
     }
     return -1;
@@ -406,7 +408,7 @@ void _cnet_CallBack_Result_PersonalDataChange(CNET_RES res) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 107
 void __cnet_bgProg_RegistPersonalData(void) {
     CNET_BURST *b = &CnetSys_w.burst[GV(9, 11)];
     CNET_RES res;
@@ -638,7 +640,7 @@ int cnLBS_Get_PlazaStatus(int idx, u8 *d) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 108
 void _cnet_RecvFromLbs_BothPlazaStatus(void) {
     u8 st;
     u16 id;
@@ -648,10 +650,12 @@ void _cnet_RecvFromLbs_BothPlazaStatus(void) {
         CnetSys_w.plaza[id - 1].id = id;
         CnetSys_w.plaza[id - 1].status = st;
         CnetSys_w.last_id = id;
-        CnetSys_w.last_status = st;
+#ifndef MHG_PS2
+        CnetSys_w.last_status = st;   /* G keeps no last status */
+#endif
         CnetSys_w.plaza[id - 1].flags |= 2;
     }
-    _cnet_Return_CallBack(0x10);
+    _cnet_Return_CallBack(GV(0x10, 0x16));
 }
 #endif
 
@@ -709,12 +713,12 @@ void _cnet_RecvFromLbs_AnswerPlazaEntry(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 95
 int cnLBS_PlazaExit(int arg0) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg0);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceExit(0);
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceExit(0), __cnet_SendReq_PieceExit());
         return slot;
     }
     return -1;
@@ -763,21 +767,21 @@ int cnLBS_Get_LobbyCount(u16 *arg0) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 90
 void _cnet_RecvFromLbs_AnswerLobbyNumOfLobby(void) {
     if (CNW(s8, 0xFEC) == 0) {
-        __cnet_Recv_NumOfPiece(CNWP(0x4050));
+        GV(__cnet_Recv_NumOfPiece, lobby_func_005BF880)(CNWP(0x4050));
     }
     _cnet_Return_CallBack(0);
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 102
 int cnLBS_Read_LobbyName(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceName(1, arg0);
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceName(1, arg0), __cnet_SendReq_PieceJoinUser(2, arg0));
         return slot;
     }
     return -1;
@@ -863,47 +867,49 @@ int cnLBS_Get_LobbyStatus(int idx, u8 *d) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 109
 void _cnet_RecvFromLbs_BothLobbyStatus(void) {
     u8 st;
     u16 id;
 
     if (CnetSys_w.rres == 0) {
-        __cnet_Recv_PieceStatus(&id, &st);
+        GV(__cnet_Recv_PieceStatus, lobby_func_005BF8D0)(&id, &st);
         CnetSys_w.lobby[id - 1].id = id;
         CnetSys_w.lobby[id - 1].status = st;
         CnetSys_w.last_id = id;
-        CnetSys_w.last_status = st;
+#ifndef MHG_PS2
+        CnetSys_w.last_status = st;   /* G keeps no last status */
+#endif
         CnetSys_w.lobby[id - 1].flags |= 2;
     }
-    _cnet_Return_CallBack(0x15);
+    _cnet_Return_CallBack(GV(0x15, 0x1F));
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 103
 int cnLBS_Read_LobbyExplain(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceExplain(1, arg0);
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceExplain(1, arg0), __cnet_SendReq_PieceName(2, arg0));
         return slot;
     }
     return -1;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 106
 void _cnet_RecvFromLbs_AnswerLobbyExplain(void) {
     char buf[0x108];
     u16 id;
 
     if (CnetSys_w.rres == 0) {
-        __cnet_Recv_PieceExplain(&id, buf);
+        GV(__cnet_Recv_PieceExplain, lobby_func_005E3BE0)(&id, buf);
         CnetSys_w.lobby[id - 1].id = id;
         strcpy((u8 *)&CnetSys_w + ((id - 1) * 0x164) + CNOE(0x4EAC), buf);
         CnetSys_w.lobby[id - 1].flags |= 8;
     }
-    _cnet_Return_CallBack(0x16);
+    _cnet_Return_CallBack(GV(0x16, 0x13));
 }
 #endif
 
@@ -934,12 +940,12 @@ void _cnet_RecvFromLbs_AnswerLobbyEntry(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 93
 int cnLBS_LobbyExit(int arg0) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg0);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceExit(1);
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceExit, lobby_func_005AD450)(1);
         return slot;
     }
     return -1;
@@ -988,21 +994,21 @@ int cnLBS_Get_RoomCount(u16 *arg0) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 89
 void _cnet_RecvFromLbs_AnswerRoomNumOfRoom(void) {
     if (CNW(s8, 0xFEC) == 0) {
-        __cnet_Recv_NumOfPiece(CNWP(0x4052));
+        GV(__cnet_Recv_NumOfPiece, __cnet_Recv_Byte)(CNWP(0x4052));
     }
     _cnet_Return_CallBack(0);
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 101
 int cnLBS_Read_RoomJoinUser(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceJoinUser(2, arg0);
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceJoinUser(2, arg0), lobby_func_005AE360(arg0));
         return slot;
     }
     return -1;
@@ -1030,12 +1036,12 @@ void _cnet_RecvFromLbs_BothRoomJoinUser(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 105
 int cnLBS_Read_RoomStatus(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceStatus(2, arg0);
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceStatus(2, arg0), __cnet_SendReq_RoomProperty(arg0));
         return slot;
     }
     return -1;
@@ -1049,20 +1055,22 @@ int cnLBS_Get_RoomStatus(int idx, u8 *d) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 113
 void _cnet_RecvFromLbs_BothRoomStatus(void) {
     u8 st;
     u16 id;
 
     if (CnetSys_w.rres == 0) {
-        __cnet_Recv_PieceStatus(&id, &st);
+        GV(__cnet_Recv_PieceStatus, __cnet_Recv_WordByte)(&id, &st);
         CnetSys_w.room[id - 1].id = id;
         CnetSys_w.room[id - 1].status = st;
         CnetSys_w.last_id = id;
-        CnetSys_w.last_status = st;
+#ifndef MHG_PS2
+        CnetSys_w.last_status = st;   /* G keeps no last status */
+#endif
         CnetSys_w.room[id - 1].flags |= 2;
     }
-    _cnet_Return_CallBack(0x1A);
+    _cnet_Return_CallBack(GV(0x1A, 0x12));
 }
 #endif
 
@@ -1127,18 +1135,18 @@ char *d;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 104
 void _cnet_RecvFromLbs_BothRoomExplain(void) {
     char buf[0x108];
     u16 id;
 
     if (CnetSys_w.rres == 0) {
-        __cnet_Recv_PieceExplain(&id, buf);
+        GV(__cnet_Recv_PieceExplain, lobby_func_005BF910)(&id, buf);
         CnetSys_w.room[id - 1].id = id;
         strcpy((u8 *)&CnetSys_w + ((id - 1) * 0x164) + CNOE(0x6224), buf);
         CnetSys_w.room[id - 1].flags |= 8;
     }
-    _cnet_Return_CallBack(0x1B);
+    _cnet_Return_CallBack(GV(0x1B, 0x20));
 }
 #endif
 
@@ -1182,7 +1190,7 @@ int __cnet_SendReq_RoomJoinInfo(int arg0) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 110
 void _cnet_RecvFromLbs_BothRoomJoinInfo(void) {
     u16 id;
     CNET_PIECE *p;
@@ -1190,14 +1198,18 @@ void _cnet_RecvFromLbs_BothRoomJoinInfo(void) {
     if (CnetSys_w.rres == 0) {
         int r = GetRecvData16(&id, recv_work);
         p = &CnetSys_w.room[id - 1];
-        GetRecvData16(&p->ri[4], GetRecvData16(&p->ri[2], GetRecvData16(&p->ri[3], GetRecvData16(&p->ri[1], GetRecvData16(&p->ri[0], r)))));
+        /* G stores the last four words one slot on (one more word after ri[0]) */
+        GetRecvData16(&p->ri[0] + GV(4, 5), GetRecvData16(&p->ri[0] + GV(2, 3), GetRecvData16(&p->ri[0] + GV(3, 4), GetRecvData16(&p->ri[0] + GV(1, 2), GetRecvData16(&p->ri[0], r)))));
         p->flags |= 0x20;
     }
-    _cnet_Return_CallBack(0x1D);
+    _cnet_Return_CallBack(GV(0x1D, 0x21));
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 116
+#ifdef MHG_PS2
+u16 lobby_func_005BC190();
+#endif
 int cnLBS_RoomCreate(arg0, arg1)
 int arg0;
 int arg1;
@@ -1206,12 +1218,17 @@ int arg1;
     u16 cmd;
 
     if (slot != -1) {
+#ifdef MHG_PS2
+        __cnet_KeepEntryFloorInfo(2, arg0);
+        cmd = lobby_func_005BC190(arg0);    /* G's own room-create request */
+#else
 #ifdef MHG_NET
         cmd = gnet_6407_req(arg0);          /* G 0x5BC190; G's split gives MH1's send name to its 630D send (G 0x5AC5B0) */
 #else
         cmd = __cnet_SendReq_RoomCreate(arg0);
 #endif
         __cnet_KeepEntryFloorInfo(2, arg0);
+#endif
         CnetSys_w.bg[slot].cmd = cmd;
         return slot;
     }
@@ -1219,10 +1236,10 @@ int arg1;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 91
 void _cnet_RecvFromLbs_AnswerRoomCreate(void) {
     if (CNW(s8, 0xFEC) == 0) {
-        __cnet_SetEntryFloorInfo(2);
+        GV(__cnet_SetEntryFloorInfo, __cnet_ClearEntryFloorInfo)(2);
     }
     _cnet_Return_CallBack(0);
 }
@@ -1245,7 +1262,7 @@ int cb;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 98
 int cnLBS_Set_RoomRuleFinish(int arg0) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg0);
 
@@ -1253,7 +1270,7 @@ int cnLBS_Set_RoomRuleFinish(int arg0) {
 #ifdef MHG_NET
         CnetSys_w.bg[slot].cmd = gnet_660C_req();     /* G's split name of this send is its 6881 request (G's login) */
 #else
-        CnetSys_w.bg[slot].cmd = __cnet_SendReq_RoomSetFinish();
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_RoomSetFinish, g_SendReq_005BCE20)();
 #endif
         return slot;
     }
@@ -1261,7 +1278,10 @@ int cnLBS_Set_RoomRuleFinish(int arg0) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 115
+#ifdef MHG_PS2
+u16 lobby_func_005BBF60();
+#endif
 int cnLBS_RoomEntry(arg0, arg1)
 int arg0;
 int arg1;
@@ -1270,13 +1290,35 @@ int arg1;
     u16 cmd;
 
     if (slot != -1) {
+#ifdef MHG_PS2
+        __cnet_KeepEntryFloorInfo(2, arg0);
+        cmd = lobby_func_005BBF60(arg0, arg1);    /* G's own room-entry request */
+#else
         cmd = __cnet_SendReq_RoomEntry(arg0, arg1);
         __cnet_KeepEntryFloorInfo(2, arg0);
+#endif
         CnetSys_w.bg[slot].cmd = cmd;
         return slot;
     }
     return -1;
 }
+#endif
+
+#if !defined(G_PART) || G_PART == 118
+#ifdef MHG_PS2
+/* G 0x5BC5B0 (the map calls it cnLBS_Read_RoomRuleAllocation): a menu step on a net window */
+void g_step_005BC5B0(u8 *a) {
+    u8 st = a[0x23];
+
+    if (st == 1) {
+        a[0x22]++;
+        a[0x23] = 0;
+    } else if (st == 2) {
+        a[0x21] = 11;
+        a[0x22] = 0;
+    }
+}
+#endif
 #endif
 
 #if !defined(G_PART) || G_PART == 19
@@ -1288,19 +1330,19 @@ void _cnet_RecvFromLbs_AnswerRoomEntry(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 96
 int cnLBS_RoomExit(int arg0) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg0);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = __cnet_SendReq_PieceExit(2);
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_PieceExit, lobby_func_005AD450)(2);
         return slot;
     }
     return -1;
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 92
 int cnLBS_Read_RoomProperty(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
@@ -1308,7 +1350,7 @@ int cnLBS_Read_RoomProperty(int arg0, int arg1) {
 #ifdef MHG_NET
         CnetSys_w.bg[slot].cmd = gnet_630D_req(arg0);  /* G reads a lobby's attribute here (630D, G 0x5AC5B0), not 650A */
 #else
-        CnetSys_w.bg[slot].cmd = __cnet_SendReq_RoomProperty(arg0);
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_RoomProperty, __cnet_SendReq_RoomCreate)(arg0);
 #endif
         return slot;
     }
@@ -1396,7 +1438,7 @@ void _cnet_RecvFromLbs_NoticeRoomLeaver(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 114
 void _sub_InOutRoomMember(kind)
 int kind;
 {
@@ -1502,16 +1544,28 @@ int cnLBS_Read_RoomRuleCount(int arg0, int arg1) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 97
 int cnLBS_Read_RoomNamePermission(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = __cnet_SendReq_RoomNamePermission(arg0);
+        CnetSys_w.bg[slot].cmd = GV(__cnet_SendReq_RoomNamePermission, __cnet_SendReq_RoomSetName)(arg0);
         return slot;
     }
     return -1;
 }
+#endif
+
+#if !defined(G_PART) || G_PART == 117
+#ifdef MHG_PS2
+/* G 0x5BCE20 (the map calls it _cnet_RecvFromLbs_AnswerRoomNamePermission): a bare request, command 175 */
+int g_SendReq_005BCE20(void) {
+    int cmd = SetSendCommand(&send_work, 175) & 0xFFFF;
+    SetSendCommandLen(&send_work);
+    Write_Socket(&send_work);
+    return cmd;
+}
+#endif
 #endif
 
 #if !defined(G_PART)
@@ -1548,14 +1602,20 @@ int cnLBS_Read_RoomPasswordPermission(int arg0, int arg1) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 111
 void _cnet_RecvFromLbs_AnswerRoomPasswordPermission(void) {
+#ifdef MHG_PS2
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_Byte((u8 *)&CnetSys_w + 0xA3BD);   /* G receives into the table (G address 0x704BC5; LB CNET_SYS places ruletbl 0xA8 later, unverified) */
+    }
+#else
     u8 v;
 
     if (CnetSys_w.rres == 0) {
         __cnet_Recv_Byte(&v);
         CnetSys_w.ruletbl.pw_perm = v;
     }
+#endif
     _cnet_Return_CallBack(0);
 }
 #endif
@@ -1599,7 +1659,7 @@ int __cnet_SendReq_RoomPasswordInfo(int arg0) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 112
 void _cnet_RecvFromLbs_BothRoomPasswordInfo(void) {
     u8 pw;
     u16 id;
@@ -1609,9 +1669,11 @@ void _cnet_RecvFromLbs_BothRoomPasswordInfo(void) {
         CnetSys_w.room[id - 1].pwinfo = pw;
         CnetSys_w.room[id - 1].flags |= 0x10;
         CnetSys_w.last_id = id;
-        CnetSys_w.last_pwinfo = pw;
+#ifndef MHG_PS2
+        CnetSys_w.last_pwinfo = pw;   /* G keeps no last password info */
+#endif
     }
-    _cnet_Return_CallBack(0x1E);
+    _cnet_Return_CallBack(GV(0x1E, 0x22));
 }
 #endif
 
@@ -1839,7 +1901,7 @@ void _cnet_RecvFromLbs_AnswerRuleListHeadWord(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 99
 void _cnet_RecvFromLbs_AnswerRuleListPermission(void) {
     u8 n;
     u8 v;
@@ -1847,7 +1909,7 @@ void _cnet_RecvFromLbs_AnswerRuleListPermission(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_Recv_ByteByte(&n, &v);
         CnetSys_w.ruletbl.e[n].perm = v;
-        CnetSys_w.ruletbl.e[n].flags |= 8;
+        CnetSys_w.ruletbl.e[n].flags |= GV(8, 4);
     }
     _cnet_Return_CallBack(0);
 }
@@ -1867,7 +1929,7 @@ void _cnet_RecvFromLbs_AnswerRuleListNow(void) {
 }
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 100
 void _cnet_RecvFromLbs_AnswerRuleListNumOf(void) {
     u8 n;
     u8 v;
@@ -1875,7 +1937,7 @@ void _cnet_RecvFromLbs_AnswerRuleListNumOf(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_Recv_ByteByte(&n, &v);
         CnetSys_w.ruletbl.e[n].numof = v;
-        CnetSys_w.ruletbl.e[n].flags |= 4;
+        CnetSys_w.ruletbl.e[n].flags |= GV(4, 8);
     }
     _cnet_Return_CallBack(0);
 }
@@ -2009,4 +2071,1184 @@ void _cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60(CNET_RES res) {
     }
     CnetSys_w.burst[2].res = 2;
 }
+#endif
+
+#if !defined(G_PART) || G_PART == 119
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BC510(u8 *a) {
+    a[0x22]++;
+    a[0x23] = 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 120
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BD370(u8 *a) {
+    a[0x22]++;
+    *(int *)(a + 8) = 0;
+    *(int *)(a + 0xC) = 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 124
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BD8A0(u8 *a) {
+    a[0x22]++;
+    *(int *)(a + 8) = 0;
+    *(int *)(a + 0xC) = 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 125
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BDA40(u8 *a) {
+    a[0x22]++;
+    *(int *)(a + 0xC) = 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 126
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005C02B0();
+void _cnet_CallBack_Result_PersonalDataChange();
+void lobby_func_005BFBA0(u8 *a) {
+    a[0x22]++;
+    a[0x23] = 0;
+    lobby_func_005C02B0(_cnet_CallBack_Result_PersonalDataChange);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 127
+#ifdef MHG_PS2
+/* G only */
+int lobby_func_005E3420(u16 *p) {
+    *p = *(u16 *)((u8 *)&CnetSys_w + 0x43B4);
+    return 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 128
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E3CD0(f32);
+void lobby_func_005E3C20() {
+    lobby_func_005E3CD0(1.0f);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 129
+#ifdef MHG_PS2
+/* G only */
+int lobby_func_005E6680(u8 **p) {
+    *p = (u8 *)&CnetSys_w + 0x38E5E;
+    return 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 130
+#ifdef MHG_PS2
+/* G only */
+int lobby_func_005E6EC0(u8 **p) {
+    *p = (u8 *)&CnetSys_w + 0x39632;
+    return 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 121
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005ABA60(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = 0;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 122
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005ABC40(u8 *a) {
+    a[0x22]++;
+    a[0x23] = 0;
+    if (*(u16 *)((u8 *)&CnetSys_w + 0x43B6) == 0) {
+        a[0x21] = 1;
+        a[0x22] = 0;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 123
+#ifdef MHG_PS2
+/* G only */
+extern u8 g_cn_00700EA2[];
+int lobby_func_005AC230(u16 i, u16 *out) {
+    *out = *(u16 *)(g_cn_00700EA2 + i * 356);
+    return 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 132
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005ADF20(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = 0;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 133
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AE6F0(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = 0;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 136
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BC4A0(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = 0;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 137
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BD210(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = 0;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 138
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BFB30(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = 0;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 139
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BFF10(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = 0;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 142
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E2F10(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = 0;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 135
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BB0C0(u8 *a) {
+    a[0x22]++;
+    a[0x23] = 0;
+    if (*(u16 *)((u8 *)&CnetSys_w + 0x43B8) == 0) {
+        a[0x21] = 1;
+        a[0x22] = 0;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 143
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E30F0(u8 *a) {
+    a[0x22]++;
+    a[0x23] = 0;
+    if (*(u16 *)((u8 *)&CnetSys_w + 0x43B4) == 0) {
+        a[0x21] = 1;
+        a[0x22] = 0;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 131
+#ifdef MHG_PS2
+/* G only */
+extern u8 g_cn_00700E98[];
+int lobby_func_005AC580(u16 i, u32 *out) {
+    *out = *(u32 *)(g_cn_00700E98 + i * 356);
+    return 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 134
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AE760(u8 *a) {
+    a[0x22]++;
+    *(u16 *)((u8 *)&CnetSys_w + 0x1032) = 0;
+    *(int *)(a + 8) = 1;
+    *(int *)(a + 0xC) = 1;
+    a[0x23] = 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 140
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005C0580() {
+    __cnet_Recv_ServerMessage();
+    _cnet_Return_CallBack(45);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 141
+#ifdef MHG_PS2
+/* G only */
+int lobby_func_005C0620(u8 *a, u8 **b) {
+    if (a != 0) {
+        *a = *(u8 *)((u8 *)&CnetSys_w + 0x3A5EC);
+    }
+    if (b != 0) {
+        *b = (u8 *)&CnetSys_w + 0x3A5F4;
+    }
+    return 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 145
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005ADF50(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = -1;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 146
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AE0B0(CNET_RES res) {
+    u8 *b = (u8 *)&CnetSys_w + 0xE38;
+
+    if (res.val == 0) {
+        b[0x23] |= 0x1;
+    } else {
+        b[0x23] |= 0x80;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 147
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AE0F0(CNET_RES res) {
+    u8 *b = (u8 *)&CnetSys_w + 0xE38;
+
+    if (res.val == 0) {
+        b[0x23] |= 0x2;
+    } else {
+        b[0x23] |= 0x80;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 148
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AE130(CNET_RES res) {
+    u8 *b = (u8 *)&CnetSys_w + 0xE38;
+
+    if (res.val == 0) {
+        b[0x23] |= 0x4;
+    } else {
+        b[0x23] |= 0x80;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 150
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AE720(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = -1;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 151
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AE9D0(CNET_RES res) {
+    u8 *b = (u8 *)&CnetSys_w + 0xEB0;
+
+    if (res.val == 0) {
+        b[0x23] |= 0x1;
+    } else {
+        b[0x23] |= 0x80;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 152
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AEA10(CNET_RES res) {
+    u8 *b = (u8 *)&CnetSys_w + 0xEB0;
+
+    if (res.val == 0) {
+        b[0x23] |= 0x2;
+    } else {
+        b[0x23] |= 0x80;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 153
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AEA50(CNET_RES res) {
+    u8 *b = (u8 *)&CnetSys_w + 0xEB0;
+
+    if (res.val == 0) {
+        b[0x23] |= 0x4;
+    } else {
+        b[0x23] |= 0x80;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 154
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AEA90(CNET_RES res) {
+    u8 *b = (u8 *)&CnetSys_w + 0xEB0;
+
+    if (res.val == 0) {
+        b[0x23] |= 0x4;
+    } else {
+        b[0x23] |= 0x80;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 155
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BC4D0(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = -1;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 156
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BD240(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = -1;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 157
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BFB60(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = -1;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 158
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BFF40(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = -1;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 159
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005C00A0(CNET_RES res) {
+    u8 *b = (u8 *)&CnetSys_w + 0xFA0;
+
+    if (res.val == 0) {
+        b[0x23] |= 0x1;
+    } else {
+        b[0x23] |= 0x80;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 160
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E2F40(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    res.val = -1;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 161
+#ifdef MHG_PS2
+/* G only */
+extern u8 g_cn_006FEA7A[];
+int lobby_func_005E36A0(i, out)
+u16 i;
+u16 *out;
+{
+    *out = *(u16 *)(g_cn_006FEA7A + i * 356);
+    return 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 162
+#ifdef MHG_PS2
+/* G only */
+extern u8 g_cn_006FEA7C[];
+int lobby_func_005E36D0(i, out)
+u16 i;
+u16 *out;
+{
+    *out = *(u16 *)(g_cn_006FEA7C + i * 356);
+    return 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 163
+#ifdef MHG_PS2
+/* G only */
+void __cnet_Recv_MailMessage();
+void lobby_func_005E5C20() {
+    __cnet_Recv_MailMessage();
+    _cnet_Return_CallBack(3);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 144
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005ACE90() {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_ServerMessage();
+    }
+    _cnet_Return_CallBack(9);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 149
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AE450() {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_Byte((u8 *)&CnetSys_w + 0x33862);
+    }
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 164
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AEFC0() {
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 165
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005B07F0() {
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 166
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005B0BA0() {
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 169
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BCB80() {
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 170
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BCC90() {
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 171
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BCDA0() {
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 172
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BCE70() {
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 175
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BF830() {
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 181
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E6C00() {
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 177
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E1CE0() {
+    _cnet_Return_CallBack(5);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 167
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BC770(u8 *a) {
+    a[0x22]++;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 168
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BCA70() {
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 178
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E27B0() {
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 179
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E27C0() {
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 180
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E27D0() {
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 173
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BCEC0() {
+    _sub_InOutRoomMember(2);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 174
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BCED0() {
+    _sub_InOutRoomMember(3);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 176
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BF880(void *a) {
+    GetRecvData16(a, recv_work);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 182
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BAED0(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    a[0x22] = 0;
+    res.val = 0;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 183
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BAF10(u8 *a) {
+    R7 res;
+
+    a[0x20] = 0;
+    a[0x21] = 0;
+    a[0x22] = 0;
+    res.val = -1;
+    (*(void (**)())(a + 4))(res, &res);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 189
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BDDC0() {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_Byte((u8 *)&CnetSys_w + 0xA3BF);
+    }
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 190
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BDEF0() {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_Byte((u8 *)&CnetSys_w + 0xA3BC);
+    }
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 191
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BF6B0() {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_Byte((u8 *)&CnetSys_w + 0xA3BE);
+    }
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 184
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BC200() {
+    if (CnetSys_w.rres == 0) {
+        __cnet_SetEntryFloorInfo(2);
+    }
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 186
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BC9A0(CNET_RES res) {
+    u8 *b = (u8 *)&CnetSys_w + 0xE88;
+
+    if (res.val == 0) {
+        b[0x23] = 1;
+    } else {
+        b[0x23] = 2;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 188
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BDC20(CNET_RES res) {
+    u8 *b = (u8 *)&CnetSys_w + 0xE60;
+
+    if (res.val == 0) {
+        b[0x23] = 1;
+    } else {
+        b[0x23] = 2;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 185
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BC960(u8 *a) {
+    if (a[0x23] == 1) {
+        a[0x21] = 10;
+        a[0x22] = 0;
+    } else if (a[0x23] == 2) {
+        a[0x21] = 11;
+        a[0x22] = 0;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 187
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BD280(u8 *a) {
+    a[0x22]++;
+    *(int *)(a + 8) = 1;
+    *(int *)(a + 12) = 1;
+    a[0x23] = 0;
+    *(s16 *)((u8 *)&CnetSys_w + 0x1032) = 0;
+    memset((u8 *)&CnetSys_w + 0xA3BC, 0, 0x294A4);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 192
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BF840() {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_ServerMessage();
+    }
+    _cnet_Return_CallBack(10);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 204
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E3B60() {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_ServerMessage();
+        _cnet_Return_CallBack(8);
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 193
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BF8D0(void *a, void *b) {
+    GetRecvData8(b, GetRecvData16(a, recv_work));
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 194
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BF910(void *a, void *b) {
+    GetRecvDataString(b, GetRecvData16(a, recv_work));
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 205
+#ifdef MHG_PS2
+/* G only */
+int lobby_func_005E3BA0(void *a, void *b) {
+    return GetRecvDataString(b, GetRecvData16(a, recv_work));
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 206
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E3BE0(void *a, void *b) {
+    GetRecvDataString(b, GetRecvData16(a, recv_work));
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 195
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005BFF80(u8 *a) {
+    if (*(int *)0x731168 != 0) {
+        a[0x22]++;
+        a[0x23] = 0;
+        *(int *)(a + 12) = 0;
+    } else {
+        a[0x21] = 2;
+        a[0x22] = 0;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 196
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005C0870() {
+    if (CnetSys_w.rres == 0) {
+        GetRecvDataString(*(int *)0x734DF8, recv_work);
+    }
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 197
+#ifdef MHG_PS2
+/* G only */
+int lobby_func_005C14D0(s8 *a, u8 n) {
+    int c = 0;
+    int i;
+
+    for (i = 0; i < n; i++, a += 24) {
+        if (*a == 0) {
+            break;
+        }
+        c++;
+    }
+    return c;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 198
+#ifdef MHG_PS2
+/* G only */
+void To_RetVal();
+extern u8 MMBB_LOGIN;
+extern s8 bsMainRetVal;
+void lobby_func_005C90B0() {
+    To_RetVal(1);
+    if (MMBB_LOGIN == 3) {
+        bsMainRetVal = -100;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 199
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E3300(CNET_RES res) {
+    u8 *b = (u8 *)&CnetSys_w + 0xDC0;
+
+    if (res.val == 0) {
+        b[0x23] = 1;
+    } else {
+        b[0x23] = 2;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 200
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E3440() {
+    if (CnetSys_w.rres == 0) {
+        __cnet_Recv_Word((u8 *)&CnetSys_w + 0x43B4);
+    }
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 201
+#ifdef MHG_PS2
+/* G only */
+int lobby_func_005E3900(u16 i, char *dst) {
+    strcpy(dst, (u8 *)&CnetSys_g + (i - 1) * 356 + 17618);
+    return 0;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 202
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E3A70() {
+    if (CnetSys_w.rres == 0) {
+        __cnet_SetEntryFloorInfo(0);
+    }
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 203
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E3B20() {
+    if (CnetSys_w.rres == 0) {
+        __cnet_ClearEntryFloorInfo(0);
+    }
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 207
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E6B20();
+void lobby_func_005E6A70() {
+    if (CnetSys_w.rres == 0) {
+        lobby_func_005E6B20();
+    }
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 209
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005E2920();
+void lobby_func_005E6DF0() {
+    if (CnetSys_w.rres == 0) {
+        lobby_func_005E2920();
+    }
+    _cnet_Return_CallBack(0);
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 208
+#ifdef MHG_PS2
+/* G only */
+typedef struct { s16 a[200]; } G_S16A;
+extern G_S16A D_00733CAA;
+void lobby_func_005E6D20(G_S16A *d) {
+    *d = D_00733CAA;
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 210
+#ifdef MHG_PS2
+/* G only */
+void _cnet_CallBack_Result_RoomSetFinish();
+void lobby_func_005ABB50(u8 *a) {
+    if (__cnetSub_Get_RestBgWork() > 0) {
+        a[0x22]++;
+        cnLBS_Read_PlazaCount((int)_cnet_CallBack_Result_RoomSetFinish);
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 213
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AEA90();
+void lobby_func_005AE930(u8 *a) {
+    if (__cnetSub_Get_RestBgWork() > 0) {
+        a[0x22]++;
+        cnLBS_PlazaExit((int)lobby_func_005AEA90);
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 214
+#ifdef MHG_PS2
+/* G only */
+void _cnet_RecvFromLbs_BothRoomJoinUser();
+void lobby_func_005BAFD0(u8 *a) {
+    if (__cnetSub_Get_RestBgWork() > 0) {
+        a[0x22]++;
+        cnLBS_Read_LobbyCount((int)_cnet_RecvFromLbs_BothRoomJoinUser);
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 211
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AE060(u8 *a) {
+    u8 st = a[0x23];
+
+    if (st == 7) {
+        a[0x21]++;
+        a[0x22] = 0;
+        a[0x23] = 0;
+    } else if (st & 0x80) {
+        a[0x21] = 2;
+        a[0x22] = 0;
+        a[0x23] = 0;
+    }
+}
+#endif
+#endif
+
+#if !defined(G_PART) || G_PART == 212
+#ifdef MHG_PS2
+/* G only */
+void lobby_func_005AE8E0(u8 *a) {
+    u8 st = a[0x23];
+
+    if (st == 7) {
+        a[0x22]++;
+        a[0x23] = 0;
+    } else if (st & 0x80) {
+        a[0x21] = 2;
+        a[0x22] = 0;
+        a[0x23] = 0;
+    }
+}
+#endif
 #endif

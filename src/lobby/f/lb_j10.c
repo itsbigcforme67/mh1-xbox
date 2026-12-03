@@ -218,7 +218,7 @@ void lb_pl_mv092(PLW *pl) {
 #endif
 #endif
 
-#if !defined(G_PART)
+#if !defined(G_PART) || G_PART == 3
 #ifdef VERSION_MH2
 void lb_pl_mv094(PLW *pl) {
     u8 s;
