@@ -12,7 +12,7 @@ named for each.
   12,585 functions; 12 Oct). The PC build plays the whole single-player game and the online town against our own server.
   The real Xbox runs a full quest loop at ~30 fps with sound and saves (13 Oct). (CLAUDE.md said "about 8% as of 5 Oct"
   until 3 Nov; it now points here.)
-- **MH G (the main release).** Rebuilds byte-identical (7 modules) with `VERSION=mhg`. 19.8% matched (15 Oct, last number in
+- **MH G (the main release).** Rebuilds byte-identical (7 modules) with `VERSION=mhg`. 31.4% matched (3 Dec, after merging AngryToddler313's fork; was 20.6%; older note: 15 Oct, last number in
   this log). Village and all 98 offline quests on the PC; installed on the real Xbox and runs the village at 30 game frames a
   second (29 Oct). English: 47% official text on 15 Oct; the source order (Freedom first) was decided on 28 Oct
   (docs/DECISIONS.md).
